@@ -177,7 +177,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   width: 12
   thickness: 1
-  bodyDepth: 14
+  bodyDepth: 56
   isFloating: 1
   isNode: 0
   solid: {fileID: 5385818656646498875}

@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 4391507821162842757}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -8, z: 0}
+  m_LocalPosition: {x: 0, y: -29, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -78,7 +78,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 2
-  m_Size: {x: 12, y: 14}
+  m_Size: {x: 12, y: 56}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -262,7 +262,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   width: 12
   thickness: 1
-  bodyDepth: 14
+  bodyDepth: 56
   isFloating: 0
   isNode: 0
   solid: {fileID: 5447201430090536194}

@@ -553,7 +553,7 @@ namespace TiantaiDash.EditorTools
             piece.body = bodySr;
             piece.width = 12f;
             piece.thickness = 1f;
-            piece.bodyDepth = 14f;
+            piece.bodyDepth = 56f;
             piece.isFloating = isFloat;
             piece.Apply();
 
@@ -840,6 +840,14 @@ namespace TiantaiDash.EditorTools
             backdrop.autoFollow = true;
 
             // 天空：挂相机子节点，永远铺满画面
+            // 先清掉旧的 Sky：以前每次烘焙都往相机上再挂一个，从没删过，
+            // 反复烘焙会把相机底下叠出几十层同样的天空精灵。
+            for (int i = cam.transform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = cam.transform.GetChild(i);
+                if (child != null && child.name == "Sky") Object.DestroyImmediate(child.gameObject);
+            }
+
             var sky = new GameObject("Sky");
             sky.transform.SetParent(cam.transform, false);
             sky.transform.localPosition = new Vector3(0f, 0f, 30f);

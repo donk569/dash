@@ -305,8 +305,9 @@ namespace TiantaiDash
             for (float y = 0f; y < VirtualHeight; y += 3f)
                 GUI.DrawTexture(new Rect(0f, y, vw, 1f), _white);
 
+            // 只保留底部氛围光。原来顶部还有一条 36px 的青色光带，
+            // 它会把夜空最高处的色调整体提浅（发灰发绿），已去掉。
             GUI.color = new Color(0.2f, 0.8f, 1f, 0.05f);
-            GUI.DrawTexture(new Rect(0f, 0f, vw, 36f), _white);
             GUI.DrawTexture(new Rect(0f, VirtualHeight - 26f, vw, 26f), _white);
             GUI.color = old;
         }
@@ -545,18 +546,19 @@ namespace TiantaiDash
             barC.a = 0.50f + 0.35f * pulse;
             Fill(new Rect(0f, 0f, vw, 6f), barC);
 
-            // ---- 文案（避开顶部击杀计数 y≈16 和冲刺条 y≈30）----
+            // ---- 文案：y≈182 起，避开顶部进度条(56~70)、金币(54~80)、
+            //      冲刺条(117~145) 与击杀计数(150~172) ----
             if (zone.IsWarning)
             {
-                LabelShadow(new Rect(0f, 62f, vw, 46f), "崩塌来了", _title, red, 3);
+                LabelShadow(new Rect(0f, 182f, vw, 46f), "紧急情况", _title, red, 3);
 
                 string cnt = Mathf.Max(1, Mathf.CeilToInt(zone.WarnLeft)).ToString();
                 float cw = PixelNumberWidth(cnt, 3.2f);
-                PixelNumber(vw * 0.5f - cw * 0.5f, 116f, cnt, 3.2f, White);
+                PixelNumber(vw * 0.5f - cw * 0.5f, 236f, cnt, 3.2f, White);
             }
             else if (zone.IsChasing)
             {
-                LabelShadow(new Rect(0f, 56f, vw, 40f), "跑！", _title, red, 3);
+                LabelShadow(new Rect(0f, 182f, vw, 40f), "跑！", _title, red, 3);
             }
         }
 
@@ -595,7 +597,8 @@ namespace TiantaiDash
             // ---- 进度条：外框 + 8px 分段填充 ----
             if (tracker != null)
             {
-                var bar = new Rect(20f, 56f, vw - 40f, 14f);
+                // 整条缩短 10%：右端原来是 vw-20，正好压在金币数字和图标上
+                var bar = new Rect(20f, 56f, (vw - 40f) * 0.9f, 14f);
                 PixelBar(bar, tracker.Progress01);
 
                 // 商店标记：按招牌的 X 换算到进度条上；已触发过的变灰
@@ -671,7 +674,8 @@ namespace TiantaiDash
             Color c = nextHeals
                 ? new Color(1f, 0.84f, 0.47f, 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * 6f))
                 : TextDim;
-            LabelShadow(new Rect(vw * 0.5f - 110f, 6f, 220f, 22f), txt, _center, c, 2);
+            // 放在「冲刺」冷却条下面（左对齐），不再和顶部进度条抢位置
+            LabelShadow(new Rect(20f, 150f, 260f, 22f), txt, _hudText, c, 1);
         }
 
         /// <summary>
