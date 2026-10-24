@@ -131,6 +131,7 @@ namespace TiantaiDash
         void OnValidate()
         {
             if (Application.isPlaying || _warnedMismatch) return;
+            if (UnityEditor.BuildPipeline.isBuildingPlayer) return;   // 出包时别刷屏
 
             ArtLibrary art = ArtLibrary.Instance;
             if (art == null || art.playerIdle == null || art.playerIdle.Length == 0) return;
