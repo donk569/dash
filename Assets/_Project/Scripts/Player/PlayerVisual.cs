@@ -120,6 +120,33 @@ namespace TiantaiDash
             _jump.OnLanded -= HandleLanded;
         }
 
+#if UNITY_EDITOR
+        bool _warnedMismatch;
+
+        /// <summary>
+        /// 编辑器守卫：预制体上手工指定的角色帧，运行时会被 Awake 里那次 FillFromLibrary 覆盖掉。
+        /// 于是会出现"我在预制体/场景上换了角色，一按 Play 还是旧的"。
+        /// 两者不一致时在这里提醒一次，把唯一正确的入口指出来。
+        /// </summary>
+        void OnValidate()
+        {
+            if (Application.isPlaying || _warnedMismatch) return;
+
+            ArtLibrary art = ArtLibrary.Instance;
+            if (art == null || art.playerIdle == null || art.playerIdle.Length == 0) return;
+            if (idleFrames == null || idleFrames.Length == 0) return;
+            if (idleFrames[0] == art.playerIdle[0]) return;
+
+            _warnedMismatch = true;
+            Debug.LogWarning(
+                "[PlayerVisual] Frame arrays on this object differ from ArtLibrary. " +
+                "Runtime overrides them with Assets/_Project/Art/ArtLibrary.asset, " +
+                "so these local frames never show up. To change the character edit " +
+                "ArtLibrary: playerIdle / playerRun / playerRise / playerFall / " +
+                "playerLand / playerShoot / playerHurt / playerCharge.", this);
+        }
+#endif
+
         void FillFromLibrary()
         {
             ArtLibrary art = ArtLibrary.Instance;
