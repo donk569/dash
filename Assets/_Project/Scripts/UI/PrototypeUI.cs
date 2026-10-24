@@ -554,11 +554,11 @@ namespace TiantaiDash
 
                 string cnt = Mathf.Max(1, Mathf.CeilToInt(zone.WarnLeft)).ToString();
                 float cw = PixelNumberWidth(cnt, 3.2f);
-                PixelNumber(vw * 0.5f - cw * 0.5f, 236f, cnt, 3.2f, White);
+                PixelNumber(vw * 0.5f - cw * 0.5f, 252f, cnt, 3.2f, White);
             }
             else if (zone.IsChasing)
             {
-                LabelShadow(new Rect(0f, 182f, vw, 40f), "跑！", _title, red, 3);
+                LabelShadow(new Rect(0f, 182f, vw, 40f), "Rush!", _title, red, 3);
             }
         }
 
