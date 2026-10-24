@@ -219,7 +219,7 @@ namespace TiantaiDash
             {
                 case GameState.ShopOpen: DrawShop(gm, vw); break;
                 case GameState.Ready: DrawCountdown(vw); break;
-                case GameState.Paused: DrawPanel(vw, "已暂停", "Esc 继续      右键 重开本关", Cyan); break;
+                case GameState.Paused: DrawPanel(vw, "已暂停", "Esc 继续      右键 重开本关      Alt+F4 退出", Cyan); break;
                 case GameState.Failed: DrawFailed(gm, vw); break;
                 case GameState.Completed: DrawCompleted(gm, vw); break;
             }
@@ -643,6 +643,9 @@ namespace TiantaiDash
                     DrawSprite(cr, coinSprite);
                 }
             }
+
+            // ---- 版本号（金币下方）：测试者反馈时能直接报"我玩的是哪一版" ----
+            LabelShadow(new Rect(vw - 220f, 88f, 200f, 22f), "v" + Application.version, _hudTextR, TextDim, 1);
 
             // ---- 玩家头顶的蓄力条 ----
             DrawChargeBar();
