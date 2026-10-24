@@ -160,6 +160,7 @@ namespace TiantaiDash.EditorTools
             boot.fallDetector = fall;
             boot.audioManager = audio;
             boot.ui = ui;
+            boot.artLibrary = lib;
             boot.cameraFollow = cam.GetComponent<CameraFollow>();
             boot.backdrop = backdrop;
 

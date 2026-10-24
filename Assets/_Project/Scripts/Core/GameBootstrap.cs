@@ -34,6 +34,10 @@ namespace TiantaiDash
         public ParallaxBackdrop backdrop;
         public PrototypeUI ui;
 
+        [Header("素材")]
+        [Tooltip("素材总表。构建版没有编辑器兜底，这里不拖上，打包后角色/刀光/特效会静默退回预制体里的旧素材")]
+        public ArtLibrary artLibrary;
+
         [Header("启动设置")]
         public bool playBgmOnStart = true;
         [Tooltip("关卡结束后自动重开的时间（0 = 不自动）")]
@@ -44,6 +48,24 @@ namespace TiantaiDash
             Time.timeScale = 1f;
             Application.targetFrameRate = 60;
             Application.runInBackground = true;   // 编辑器失焦时也继续跑（也方便自测读数）
+
+            // 素材总表必须抢在其它组件 Awake 之前绑好：构建版里没有 AssetDatabase 兜底，
+            // 晚一步就会有一批组件拿不到素材，静默退回预制体里烘焙时的旧数据
+            // （最典型的症状：编辑器里换了角色，打出来的包还是旧角色）。
+            if (artLibrary == null) artLibrary = Resources.Load<ArtLibrary>("ArtLibrary");
+            ArtLibrary.Bind(artLibrary);
+            if (artLibrary != null)
+            {
+                Sprite firstIdle = artLibrary.FirstFrame(artLibrary.playerIdle);
+                Debug.Log("[Art] ArtLibrary bound, playerIdle[0]=" +
+                          (firstIdle == null ? "null" : firstIdle.name));
+            }
+            else
+            {
+                Debug.LogError("[Art] ArtLibrary is NOT bound. Assign ArtLibrary.asset on " +
+                               "GameBootstrap (Game object), otherwise builds fall back to the " +
+                               "stale art baked into prefabs.");
+            }
 
             ResolveRefs();
             Wire();

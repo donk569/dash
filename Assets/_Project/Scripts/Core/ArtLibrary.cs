@@ -134,6 +134,18 @@ namespace TiantaiDash
         static ArtLibrary _cached;
 
         /// <summary>
+        /// 构建版里没有 AssetDatabase 兜底，必须由场景里的 GameBootstrap 在 Awake 里显式绑定。
+        /// 编辑器下不调也能用（走下面的 AssetDatabase 查找）。
+        /// </summary>
+        public static void Bind(ArtLibrary lib)
+        {
+            if (lib != null) _cached = lib;
+        }
+
+        /// <summary>素材总表是否可用。构建版排错时先看这个。</summary>
+        public static bool Ready => _cached != null;
+
+        /// <summary>
         /// 编辑器便利入口：预制体 / 场景里的显式引用才是**唯一正式路径**，
         /// 这里只是给"新建对象还没拖引用"时兜底（仅编辑器有效，打包后返回 null）。
         /// </summary>
