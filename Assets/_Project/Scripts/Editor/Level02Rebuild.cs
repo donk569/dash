@@ -264,7 +264,7 @@ namespace TiantaiDash.EditorTools
             var pp = go.AddComponent<PlatformPiece>();
             pp.width = width;
             pp.thickness = 1f;
-            pp.bodyDepth = 16f;
+            pp.bodyDepth = Level02BuildingDepth.BodyDepth;
             pp.isFloating = isFloat;
             pp.surfaceTint = new Color(0.35f, 0.55f, 0.85f, 1f);
             pp.solid = col;
@@ -291,8 +291,8 @@ namespace TiantaiDash.EditorTools
 
                 var depth = new GameObject("Wall depth");
                 depth.transform.SetParent(go.transform, false);
-                depth.transform.localPosition = new Vector3(0f, -13.5f, 0f);
-                depth.transform.localScale = new Vector3(width, 11f, 1f);
+                depth.transform.localPosition = new Vector3(0f, -1f - Level02BuildingDepth.BodyDepth * 0.5f, 0f);
+                depth.transform.localScale = new Vector3(width, Level02BuildingDepth.BodyDepth, 1f);
                 var depthSr = depth.AddComponent<SpriteRenderer>();
                 depthSr.sprite = _white;
                 depthSr.sortingOrder = -8;
@@ -317,7 +317,7 @@ namespace TiantaiDash.EditorTools
             float tileW = width / cols;
             float scaleX = tileW / 96f;
             float scaleY = 8f / 64f;
-            for (int row = 0; row < 2; row++)
+            for (int row = 0; row < Level02BuildingDepth.FacadeRows; row++)
             {
                 for (int col = 0; col < cols; col++, index++)
                 {

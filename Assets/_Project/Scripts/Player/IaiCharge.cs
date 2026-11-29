@@ -390,8 +390,8 @@ namespace TiantaiDash
 
             if (OnReleased != null) OnReleased(idx);
 
-            // 第二关：满蓄奥义把刀鞘里存的记忆弹扇形射出去（不足三段不消耗）
-            if (idx >= stages.Length - 1) BladeMemory.ReleaseFan(transform, true);
+            // 第二关：任何阶段出刀都会把刀鞘里的记忆弹扇形射出去（和正常打怪同一触发）
+            BladeMemory.ReleaseFan(transform, true);
         }
 
         /// <summary>拔刀用的速度倍率（1 = 基准时长）。</summary>

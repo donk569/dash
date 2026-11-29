@@ -3,7 +3,7 @@ using UnityEngine;
 namespace TiantaiDash
 {
     /// <summary>
-    /// 刀记子弹：每次完美弹反存 1 发记忆（上限 3），只在满蓄奥义释放时扇形射出。
+    /// 刀记子弹：每次完美弹反存 1 发记忆（上限 3），任意阶段出刀时扇形射出。
     /// 纯计数，不生成常驻对象；关卡重开由 GameBootstrap 调 Reset 清空。
     /// </summary>
     public static class BladeMemory
@@ -23,7 +23,7 @@ namespace TiantaiDash
             AudioManager.Play("sfx_select", 0.4f, 1f + _count * 0.12f);
         }
 
-        /// <summary>满蓄（第三段）松开时调用：按存货数量从刀尖扇形射出。</summary>
+        /// <summary>任意阶段出刀时调用：按存货数量从刀尖扇形射出。</summary>
         public static void ReleaseFan(Transform player, bool facingRight)
         {
             int shots = _count;
