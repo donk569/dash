@@ -16,7 +16,6 @@ namespace TiantaiDash
     {
         [Header("冷却（仅快速斩使用，蓄力斩不受冷却限制）")]
         public float baseCooldown = 0.34f;
-        [Range(0f, 0.6f)] public float cooldownReductionPerLevel = 0.18f;
 
         [Header("伤害")]
         public int damage = 1;
@@ -25,9 +24,6 @@ namespace TiantaiDash
         public SwordSwing sword;
         [Tooltip("剑身判定圆半径（世界单位）。够大才能做到『进刀光就打得到』；0.8 ≈ 刀宽 ×1.6，避免贴脸才砍到")]
         public float swordRadius = 0.8f;
-        [Tooltip("每级范围增益：剑长 +15%，判定半径 +12%")]
-        public float lengthPerLevel = 0.15f;
-        public float radiusPerLevel = 0.12f;
 
         [Header("命中反馈")]
         [Tooltip("命中时的顿帧时长（蓄力阶段会覆盖；0 = 不顿）")]
@@ -43,13 +39,11 @@ namespace TiantaiDash
         public DashController dash;
         public IaiCharge iai;
 
-        public int RangeLevel { get; set; }
-        public int CooldownLevel { get; set; }
         public int AttackCount { get; private set; }
         public int UpdateTicks { get; private set; }
 
         /// <summary>本次出刀使用的伤害（蓄力阶段会覆盖）。</summary>
-        public int CurrentDamage { get; private set; } = 1;
+        public int CurrentDamage => _baseSwingDamage + AttackDamageBonus;
 
         /// <summary>正在下劈（剑已出鞘、判定生效）。角色姿态用它切"发力帧"。</summary>
         public bool IsAttacking => sword != null && sword.IsSlashing;
@@ -60,16 +54,41 @@ namespace TiantaiDash
         readonly HashSet<int> _hitThisSwing = new HashSet<int>();
         readonly Vector3[] _samples = new Vector3[SwordSwing.SampleCount];
         float _cooldownUntil;
+        int _baseSwingDamage = 1;
         float _stageRadiusScale = 1f;   // 蓄力阶段的判定放大（不含范围增益，避免重复叠加）
 
-        public float CurrentCooldown =>
-            baseCooldown * Mathf.Pow(1f - cooldownReductionPerLevel, CooldownLevel);
+        public float CurrentCooldown => baseCooldown;
 
-        public float CurrentRadius =>
-            swordRadius * (1f + radiusPerLevel * RangeLevel) * _stageRadiusScale;
+        int AttackDamageBonus
+        {
+            get
+            {
+                var growth = UpgradeManager.Instance;
+                return growth != null ? growth.AttackDamageBonus : 0;
+            }
+        }
+
+        public float CurrentRadius
+        {
+            get
+            {
+                var growth = UpgradeManager.Instance;
+                float range = growth != null && growth.GetLevel(GrowthKind.Attack) >= 2
+                    ? growth.Settings.attackRadiusMultiplier : 1f;
+                return swordRadius * range * _stageRadiusScale;
+            }
+        }
 
         /// <summary>范围增益给的剑长倍率。</summary>
-        public float RangeLengthScale => 1f + lengthPerLevel * RangeLevel;
+        public float RangeLengthScale
+        {
+            get
+            {
+                var growth = UpgradeManager.Instance;
+                return growth != null && growth.GetLevel(GrowthKind.Attack) >= 2
+                    ? growth.Settings.attackLengthMultiplier : 1f;
+            }
+        }
 
         void Awake()
         {
@@ -78,7 +97,7 @@ namespace TiantaiDash
             if (sword == null) sword = GetComponentInChildren<SwordSwing>();
             if (iai == null) iai = GetComponent<IaiCharge>();
 
-            CurrentDamage = damage;
+            _baseSwingDamage = damage;
 
             // 剑默认是"插在背后"的可见状态，不是隐藏
             if (sword != null) sword.Cancel();
@@ -95,7 +114,12 @@ namespace TiantaiDash
                 return;
             }
 
-            if (sword != null && sword.IsInHitWindow) ResolveSwordHits();
+            if (sword != null && sword.IsInHitWindow)
+            {
+                ResolveSwordHits();
+                // 第二关：同一刀顺便扫一遍飞行物（切碎 / 完美弹反），不改原有敌人判定
+                ParrySystem.Sweep(this);
+            }
 
             // 有蓄力组件时，攻击键归它管；没有才退回即时攻击
             if (iai == null && input != null && input.AttackPressed) RequestAttack();
@@ -132,7 +156,7 @@ namespace TiantaiDash
 
             _hitThisSwing.Clear();
             AttackCount++;
-            CurrentDamage = damageOverride > 0 ? damageOverride : damage;
+            _baseSwingDamage = damageOverride > 0 ? damageOverride : damage;
 
             // 判定半径只跟随"阶段倍率"，范围增益那部分已经算进 CurrentRadius，别重复乘
             float stageScale = lengthScaleOverride > 0f ? lengthScaleOverride / Mathf.Max(0.01f, RangeLengthScale) : 1f;
@@ -163,21 +187,23 @@ namespace TiantaiDash
                     IDamageable target = hits[i].GetComponentInParent<IDamageable>();
                     if (target == null || !target.IsAlive) continue;
 
-                    int id = hits[i].GetInstanceID();
-                    if (_hitThisSwing.Contains(id)) continue;
-                    _hitThisSwing.Add(id);
-
-                    // 玩家劈到就死：不再按伤害结算（蓄力只影响范围/特效，不影响伤害）
                     EnemyHealth enemy = hits[i].GetComponentInParent<EnemyHealth>();
-                    if (enemy != null) enemy.TakeDamage(Mathf.Max(1, enemy.CurrentHealth), true, EnemyHealth.HitSource.Sword);
+                    int id = enemy != null ? enemy.GetInstanceID() : hits[i].GetInstanceID();
+                    if (!_hitThisSwing.Add(id)) continue;
+
+                    Vector3 hitCenter = hits[i].bounds.center;
+                    // 保留原有一刀击杀节奏；增益同样进入玩家踩踏和冲击波的普通伤害结算。
+                    if (enemy != null)
+                        enemy.TakeDamage(Mathf.Max(_baseSwingDamage, enemy.CurrentHealth) + AttackDamageBonus,
+                            true, EnemyHealth.HitSource.Sword);
                     else target.TakeDamage(9999);
 
                     CameraFollow.Shake(0.28f);
                     AudioManager.Play("sfx_hit", 0.9f, Random.Range(0.95f, 1.1f));
                     if (hitStop > 0f) TimeJuice.HitStop(hitStop, 0.06f);
 
-                    SpawnSpark(hits[i].bounds.center);
-                    SpawnImpactFlash(hits[i].bounds.center);
+                    SpawnSpark(hitCenter);
+                    SpawnImpactFlash(hitCenter);
                 }
             }
         }

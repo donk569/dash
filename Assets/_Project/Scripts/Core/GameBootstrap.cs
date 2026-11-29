@@ -114,6 +114,11 @@ namespace TiantaiDash
 
         void Wire()
         {
+            // 第二关战斗状态按"一局"重置（静态字段跨场景重开会残留）
+            BladeMemory.Reset();
+            ParrySystem.Reset();
+            ProjectilePool.Clear();
+
             if (gameManager == null) gameManager = gameObject.AddComponent<GameManager>();
             gameManager.Input = input;
 
@@ -139,17 +144,10 @@ namespace TiantaiDash
 
             if (fallDetector != null && playerHealth != null) fallDetector.player = playerHealth.transform;
 
-            if (upgrades != null && playerJump != null && dashController != null &&
-                playerCombat != null && playerHealth != null)
-            {
-                upgrades.Configure(playerJump, dashController, playerCombat, playerHealth);
-            }
-
             if (ui != null)
             {
                 ui.health = playerHealth;
                 ui.tracker = tracker;
-                ui.upgrades = upgrades;
                 ui.dash = dashController;
                 ui.combat = playerCombat;
                 ui.input = input;
@@ -161,24 +159,19 @@ namespace TiantaiDash
             // 计分器：场景里没挂就补一个（纯叠加，不依赖场景布置）
             if (score == null) score = gameObject.AddComponent<ScoreKeeper>();
             if (ui != null) ui.score = score;
-
-            // 离店后的 3-2-1-GO 流程（组件挂在 Game 上，不需要额外往场景里拖东西）
-            RunFlow flow = GetComponent<RunFlow>();
-            if (flow == null) flow = gameObject.AddComponent<RunFlow>();
-            if (playerHealth != null) flow.player = playerHealth.transform;
+            if (upgrades == null) upgrades = gameObject.AddComponent<UpgradeManager>();
+            upgrades.Configure(playerHealth, score);
+            var wallet = Pick(GetComponent<PlayerWallet>(), FindObjectOfType<PlayerWallet>());
+            if (wallet == null) wallet = gameObject.AddComponent<PlayerWallet>();
+            wallet.Configure(score);
 
             // 屋顶生活 / 楼体立面：已经烘焙进场景（Tools/Bake Decor），运行时不再生成
-
-            // 星星 + 烟花
-            if (GetComponent<SkyLife>() == null) gameObject.AddComponent<SkyLife>();
 
             if (killReward != null)
             {
                 killReward.dash = dashController;
                 killReward.iai = iaiCharge;
             }
-
-            // 增益节点已移除：升级只能通过商店买（ShopIcon → UpgradeManager.RollUpgrades）
 
             if (playerHealth != null)
             {
@@ -198,23 +191,17 @@ namespace TiantaiDash
         }
 
         /// <summary>
-        /// 交互物点光（M1 §3.2）：印记脉冲青、商店金色、终点青色。
+        /// 交互物点光（M1 §3.2）：印记脉冲青、终点青色。
         /// 霓虹招牌没在这里挂 —— 数量太大，先看这层效果够不够。
         /// </summary>
         void AttachPointLights()
         {
             Color cyan = new Color(0.44f, 0.90f, 1f, 1f);
-            Color gold = new Color(1f, 0.84f, 0.45f, 1f);
 
             DashMarker[] markers = FindObjectsOfType<DashMarker>(true);
             for (int i = 0; i < markers.Length; i++)
                 if (markers[i] != null)
                     AddGlow(markers[i].gameObject, cyan, 5f, 0.8f, 1.1f, 0.83f, 0.8f, 1.4f);
-
-            ShopIcon[] shops = FindObjectsOfType<ShopIcon>(true);
-            for (int i = 0; i < shops.Length; i++)
-                if (shops[i] != null)
-                    AddGlow(shops[i].gameObject, gold, 7f, 1.5f, 1.1f, 0f, 1.1f, 1.1f);
 
             PortalExit[] portals = FindObjectsOfType<PortalExit>(true);
             for (int i = 0; i < portals.Length; i++)

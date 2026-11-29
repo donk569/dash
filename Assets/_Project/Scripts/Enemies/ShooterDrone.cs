@@ -1,0 +1,109 @@
+using UnityEngine;
+
+namespace TiantaiDash
+{
+    /// <summary>
+    /// 第二关射手无人机：悬停不动、进屏后先闪枪口 0.5s，再按间隔朝玩家水平射击。
+    /// 它是真正的敌人（有血、有碰撞、能被反射弹秒杀），不是原来那个无碰撞预览。
+    /// </summary>
+    public sealed class ShooterDrone : MonoBehaviour
+    {
+        public Transform player;
+        public Camera gameplayCamera;
+        public SpriteRenderer muzzle;
+        public Transform muzzleAnchor;
+        public SpriteRenderer droneVisual;
+        public EnemyHealth health;
+
+        public float triggerX;
+        public float warningSeconds = 0.5f;
+        public float fireInterval = 1.8f;
+        public float bulletSpeed = 12f;
+
+        enum Phase { Idle, Warning, Cooldown }
+        Phase _phase;
+        float _timer;
+
+        void Awake()
+        {
+            if (health == null) health = GetComponent<EnemyHealth>();
+            if (muzzle != null) muzzle.enabled = false;
+            if (droneVisual == null) droneVisual = GetComponentInChildren<SpriteRenderer>();
+        }
+
+        void Update()
+        {
+            GameManager gm = GameManager.Instance;
+            if (gm == null || !gm.IsPlaying) return;
+            if (health != null && !health.IsAlive) return;
+
+            if (player == null)
+            {
+                PlayerHealth target = FindObjectOfType<PlayerHealth>();
+                if (target == null) return;
+                player = target.transform;
+            }
+            if (gameplayCamera == null) gameplayCamera = Camera.main;
+
+            Animate();
+
+            _timer += Time.deltaTime;
+            if (_phase == Phase.Idle)
+            {
+                if (player.position.x < triggerX || !OnScreen()) return;
+                _phase = Phase.Warning;
+                _timer = 0f;
+                AudioManager.Play("sfx_iai_charge", 0.35f, 1.25f);
+                return;
+            }
+
+            if (_phase == Phase.Warning)
+            {
+                if (muzzle != null)
+                    muzzle.enabled = Mathf.FloorToInt(_timer * 12f) % 2 == 0;
+                if (_timer >= warningSeconds)
+                {
+                    if (muzzle != null) muzzle.enabled = false;
+                    Fire();
+                    _phase = Phase.Cooldown;
+                    _timer = 0f;
+                }
+                return;
+            }
+
+            if (_timer >= fireInterval)
+            {
+                _timer = 0f;
+                if (OnScreen()) Fire();
+            }
+        }
+
+        void Fire()
+        {
+            Vector3 origin = muzzleAnchor != null ? muzzleAnchor.position : transform.position;
+            float dir = player.position.x < origin.x ? -1f : 1f;
+            ProjectilePool.Spawn(origin, new Vector2(dir * bulletSpeed, 0f),
+                EnemyProjectile.Owner.Enemy, gameObject);
+            AudioManager.Play("sfx_iai_draw", 0.45f, 1.15f);
+        }
+
+        bool OnScreen()
+        {
+            if (gameplayCamera == null) return true;
+            Vector3 screen = gameplayCamera.WorldToViewportPoint(transform.position);
+            return screen.z > 0f && screen.x >= -0.05f && screen.x <= 1.05f &&
+                   screen.y >= -0.05f && screen.y <= 1.05f;
+        }
+
+        void Animate()
+        {
+            if (droneVisual == null) return;
+            ArtLibrary art = ArtLibrary.Instance;
+            if (art == null) return;
+            Sprite sprite = art.FirstFrame(art.shooterDroneFrames);
+            if (art.shooterDroneFrames != null && art.shooterDroneFrames.Length > 1)
+                sprite = ArtLibrary.Pick(art.shooterDroneFrames, Time.time, 8f);
+            if (sprite != null) droneVisual.sprite = sprite;
+        }
+    }
+}

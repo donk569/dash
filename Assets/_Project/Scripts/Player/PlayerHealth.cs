@@ -18,15 +18,19 @@ namespace TiantaiDash
         public event Action OnDamaged;
 
         SpriteRenderer[] _renderers;
-        float _invulnerableUntil;
+        DashController _dash;
+        int _growthMaxHealth;
+        double _invulnerableUntil;
+        double _growthInvulnerableUntil;
         bool _dead;
 
-        public bool IsInvulnerable => Time.time < _invulnerableUntil;
+        public bool IsInvulnerable => Time.timeAsDouble < Math.Max(_invulnerableUntil, _growthInvulnerableUntil);
         public bool IsDead => _dead;
 
         void Awake()
         {
             _renderers = GetComponentsInChildren<SpriteRenderer>(true);
+            _dash = GetComponent<DashController>();
             CurrentHealth = maxHealth;
         }
 
@@ -48,21 +52,26 @@ namespace TiantaiDash
 
         public void TakeDamage(int amount)
         {
-            if (_dead) return;
-            if (IsInvulnerable) return;
+            if (_dead || amount <= 0 || IsInvulnerable) return;
 
             var gm = GameManager.Instance;
             if (gm != null && !gm.IsPlaying) return;
 
-            var dash = GetComponent<DashController>();
-            if (dash != null && dash.IsDashing && dash.invincibleWhileDashing) return;
+            if (_dash != null && _dash.IsDashing && _dash.invincibleWhileDashing) return;
 
+            var growth = UpgradeManager.Instance;
+            if (growth != null && growth.TryBlockDamage(this)) return;
+
+            growth?.InterruptStreak();
             CurrentHealth = Mathf.Max(0, CurrentHealth - amount);
             DamageTakenCount++;
 
             AudioManager.Play("sfx_hurt", 0.9f, UnityEngine.Random.Range(0.95f, 1.05f));
             CameraFollow.Shake(0.55f);
-            _invulnerableUntil = Time.time + invulnerableDuration;
+            float extraProtection = growth != null && growth.GetLevel(GrowthKind.Survival) >= 3
+                ? growth.Settings.hurtInvulnerabilityBonus : 0f;
+            _invulnerableUntil = Time.timeAsDouble + invulnerableDuration;
+            if (extraProtection > 0f) GrantGrowthInvulnerability(invulnerableDuration + extraProtection);
             OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
             OnDamaged?.Invoke();
 
@@ -84,10 +93,30 @@ namespace TiantaiDash
             OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
         }
 
-        public void IncreaseMaxHealth(int amount)
+        internal void GrantGrowthInvulnerability(float seconds)
         {
-            maxHealth += amount;
-            Heal(amount);
+            _growthInvulnerableUntil = Math.Max(_growthInvulnerableUntil, Time.timeAsDouble + seconds);
+        }
+
+        /// <summary>完美弹反的 0.15s 保护：和成长护盾共用一个无敌计时，不叠扣血逻辑。</summary>
+        public void GrantParryInvulnerability(float seconds)
+        {
+            GrantGrowthInvulnerability(seconds);
+        }
+
+        internal void ResetGrowthProtection()
+        {
+            _growthInvulnerableUntil = 0d;
+        }
+
+        internal void SetGrowthMaxHealthBonus(int bonus)
+        {
+            int delta = bonus - _growthMaxHealth;
+            if (delta == 0) return;
+
+            _growthMaxHealth = bonus;
+            maxHealth += delta;
+            CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + Mathf.Max(0, delta));
             OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
         }
 
@@ -95,7 +124,8 @@ namespace TiantaiDash
         {
             _dead = false;
             CurrentHealth = maxHealth;
-            _invulnerableUntil = 0f;
+            _invulnerableUntil = 0d;
+            ResetGrowthProtection();
             DamageTakenCount = 0;
             OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
         }

@@ -43,6 +43,9 @@ namespace TiantaiDash
         [Tooltip("无伤且未掉落通关（掉落即失败，所以目前等同无伤）")]
         public int clearNoDamageNoFall = 1500;
 
+        [Header("金币")]
+        [Min(1)] public int pointsPerCoin = 10;
+
         [Header("最高分")]
         public string highScoreKey = "HighScore";
 
@@ -53,6 +56,7 @@ namespace TiantaiDash
         public IaiCharge iai;
 
         public int Score { get; private set; }
+        public event System.Action<int, int, Vector3> KillScored;
         public int Chain { get; private set; }
         public int BestChain { get; private set; }
         public int HighScore { get; private set; }
@@ -177,7 +181,11 @@ namespace TiantaiDash
             if (!IsRunning) return;
 
             int baseScore = BaseScore(type);
-            int chainGain = type == ScoreEvent.KillIai ? 2 : 1;
+            int chainGain;
+            if (type == ScoreEvent.KillIai || type == ScoreEvent.ParryPerfect) chainGain = 2;
+            else if (type == ScoreEvent.ParryCut || type == ScoreEvent.ParryChain ||
+                     type == ScoreEvent.Clear) chainGain = 0;
+            else chainGain = 1;
 
             Chain += chainGain;
             if (Chain > BestChain) BestChain = Chain;
@@ -192,6 +200,17 @@ namespace TiantaiDash
                 _lastSfxStep = step;
                 AudioManager.Play("sfx_select", 0.45f, Mathf.Min(1.6f, 1f + 0.08f * step));
             }
+        }
+
+        public void AddCoinScore(int count, float multiplier)
+        {
+            if (IsRunning && count > 0)
+                Score += Mathf.RoundToInt(count * pointsPerCoin * multiplier);
+        }
+
+        public void AddGrowthBonus(int amount)
+        {
+            if (IsRunning && amount > 0) Score += amount;
         }
 
         /// <summary>断链：分数保留，链归零。受伤也走这里。</summary>
@@ -250,7 +269,9 @@ namespace TiantaiDash
         {
             if (!IsRunning || enemy == null) return;
 
+            int previousScore = Score;
             AddEvent(ResolveEvent(enemy));
+            KillScored?.Invoke(Score - previousScore, Chain, enemy.transform.position);
         }
 
         /// <summary>把"敌人怎么死的 + 玩家当时的状态"翻译成计分事件。</summary>
@@ -294,6 +315,9 @@ namespace TiantaiDash
                 case ScoreEvent.KillIai: return 300;
                 case ScoreEvent.NearMiss: return 50;
                 case ScoreEvent.Stomp: return 80;
+                case ScoreEvent.ParryCut: return 50;
+                case ScoreEvent.ParryPerfect: return 200;
+                case ScoreEvent.ParryChain: return 300;
                 case ScoreEvent.Clear: return 0;
                 default: return 0;
             }

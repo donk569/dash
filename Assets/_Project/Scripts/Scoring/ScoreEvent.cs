@@ -17,6 +17,12 @@ namespace TiantaiDash
         NearMiss,
         /// <summary>踩踏击杀：80 分，链 +1</summary>
         Stomp,
+        /// <summary>切碎敌方飞行物：50 分，不涨连击链</summary>
+        ParryCut,
+        /// <summary>完美弹反：200 分，连击 +2</summary>
+        ParryPerfect,
+        /// <summary>2 秒内 3 次完美弹反：300 分</summary>
+        ParryChain,
         /// <summary>通关奖励：不参与连击链</summary>
         Clear,
     }

@@ -15,7 +15,7 @@ namespace TiantaiDash
     ///
     /// 关键规则：
     /// - 蓄力**不用 timeScale**，所以编辑器暂停时 deltaTime 变 0，蓄力自动冻结；
-    /// - 游戏状态离开 Playing（暂停 / 选卡 / 商店 / 失败 / 通关）一律取消蓄力；
+    /// - 游戏状态离开 Playing（暂停 / 失败 / 通关）一律取消蓄力；
     /// - 满蓄自动释放后置 `_waitRelease`，必须真的松开左键才允许下一次；
     /// - **支持空中蓄力 / 蓄力中起跳**：停跑只锁水平速度，竖直方向交给原有跳跃与重力。
     /// </summary>
@@ -389,6 +389,9 @@ namespace TiantaiDash
             _charge = 0f;
 
             if (OnReleased != null) OnReleased(idx);
+
+            // 第二关：满蓄奥义把刀鞘里存的记忆弹扇形射出去（不足三段不消耗）
+            if (idx >= stages.Length - 1) BladeMemory.ReleaseFan(transform, true);
         }
 
         /// <summary>拔刀用的速度倍率（1 = 基准时长）。</summary>
@@ -427,7 +430,7 @@ namespace TiantaiDash
             return result;
         }
 
-        /// <summary>强制取消（死亡 / 通关 / 暂停 / 冲刺 / 商店）。恢复速度、清蓄力、收剑。可重复调用。</summary>
+        /// <summary>强制取消（死亡 / 通关 / 暂停 / 冲刺）。恢复速度、清蓄力、收剑。可重复调用。</summary>
         public void ForceCancel()
         {
             bool dirty = _phase != Phase.Idle
