@@ -115,17 +115,8 @@ namespace TiantaiDash
 
                 EnemyHealth enemy = hits[i].GetComponentInParent<EnemyHealth>();
                 if (enemy == null || !enemy.IsAlive) continue;
-                BillboardBoss boss = enemy.GetComponent<BillboardBoss>();
-                if (boss != null)
-                {
-                    // Boss 只吃反射弹，一次命中扣 1，仍走 EnemyHealth 的击杀/计分流程
-                    boss.OnReflectHit();
-                }
-                else
-                {
-                    // 普通怪沿"劈到即死"结算：照常奖励玩家、触发击杀冲刺
-                    enemy.TakeDamage(9999, true, EnemyHealth.HitSource.Sword);
-                }
+                // 反射弹沿"劈到即死"结算：照常奖励玩家、触发击杀冲刺
+                enemy.TakeDamage(9999, true, EnemyHealth.HitSource.Sword);
                 Flash(transform.position, new Color(0.55f, 1f, 0.98f, 1f), 1.5f);
                 Deactivate();
                 return;

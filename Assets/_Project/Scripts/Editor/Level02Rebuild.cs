@@ -118,8 +118,8 @@ namespace TiantaiDash.EditorTools
 
             // 预览射手 → 实体射手 / 子弹，并放入第一关的两种怪物（自动避让重叠）
             Level02CombatSetup.ApplyInternal(scene);
-            // 最后一块广告牌屏接入三阶段 Boss 战
-            Level02BossSetup.ApplyInternal(scene);
+            // 广告牌屏改为放电陷阱，雨势随距离增强
+            Level02ElectricSetup.ApplyInternal(scene);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

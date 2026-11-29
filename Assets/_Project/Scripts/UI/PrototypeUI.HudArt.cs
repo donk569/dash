@@ -323,31 +323,6 @@ namespace TiantaiDash
                 ArtInk, TextAnchor.MiddleCenter);
         }
 
-        /// <summary>广告牌 Boss 的 9 段血条，只在 Boss 战进行中显示。</summary>
-        void DrawBossBar(float vw)
-        {
-            BillboardBoss boss = BillboardBoss.Current;
-            if (boss == null || !boss.IsActive) return;
-
-            const int segments = BillboardBoss.MaxHealth;
-            const float segW = 22f;
-            const float gap = 3f;
-            float total = segments * segW + (segments - 1) * gap;
-            float x = (vw - total) * 0.5f;
-            float y = 200f;   // 720 虚拟高度下，避开车程条（约 y=55 屏幕像素）
-
-            HudLabel(new Rect(x, y - 20f, total, 18f),
-                "广告牌狙击手 · 阶段 " + boss.Phase, 13, UiTheme.Rose, TextAnchor.MiddleCenter);
-            for (int i = 0; i < segments; i++)
-            {
-                Color color = i < boss.Health ? UiTheme.Rose : Color.Lerp(UiTheme.Ink, UiTheme.Paper, 0.18f);
-                color.a = i < boss.Health ? 0.95f : 0.45f;
-                Fill(new Rect(x + i * (segW + gap), y, segW, 6f), color);
-            }
-            HudLabel(new Rect(x, y + 8f, total, 16f),
-                "反射弹命中 " + boss.Health + "/" + segments, 12, UiTheme.Paper, TextAnchor.MiddleCenter);
-        }
-
         void DrawHudArt(GameManager gm, float vw)
         {
             float now = Time.unscaledTime;

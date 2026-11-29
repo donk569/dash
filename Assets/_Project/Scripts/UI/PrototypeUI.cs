@@ -102,7 +102,6 @@ namespace TiantaiDash
             if (!panelOpen && Event.current.type == EventType.Repaint)
             {
                 DrawHudArt(gm, vw);
-                DrawBossBar(vw);
                 DrawChaseAlert(vw);
             }
 
