@@ -53,7 +53,7 @@ namespace TiantaiDash
                 if (player.position.x < triggerX || !OnScreen()) return;
                 _phase = Phase.Warning;
                 _timer = 0f;
-                AudioManager.Play("sfx_iai_charge", 0.35f, 1.25f);
+                AudioManager.Play("sfx_charge", 0.45f, 1f);
                 return;
             }
 

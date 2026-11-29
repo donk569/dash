@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace TiantaiDash
 {
@@ -73,7 +74,13 @@ namespace TiantaiDash
 
         void Start()
         {
-            if (playBgmOnStart) AudioManager.PlayBgm();
+            if (!playBgmOnStart) return;
+            // 第二关用独立的雨街 BGM；其它场景沿用总表里原有的常驻曲
+            if (SceneManager.GetActiveScene().name == "Level_02" &&
+                audioManager != null && audioManager.level02Bgm != null)
+                AudioManager.SetBgm(audioManager.level02Bgm);
+            else
+                AudioManager.PlayBgm();
         }
 
         static T Pick<T>(T a, T b) where T : Object

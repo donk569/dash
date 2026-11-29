@@ -5090,6 +5090,7 @@ MonoBehaviour:
   warningSeconds: 1.4
   previewSpeed: -12
   previewSeconds: 1.2
+  bgmOnTrigger: {fileID: 8300000, guid: fe01e46c7d477384f8b5a9c2101995cd, type: 3}
 --- !u!1 &132946865
 GameObject:
   m_ObjectHideFlags: 0
@@ -37053,7 +37054,7 @@ MonoBehaviour:
   backdrop: {fileID: 407878004}
   ui: {fileID: 658396474}
   artLibrary: {fileID: 11400000, guid: 1109a8d94b57b364890c0a8f97f10677, type: 2}
-  playBgmOnStart: 0
+  playBgmOnStart: 1
   autoRestartDelay: 0
 --- !u!4 &658396472
 Transform:
@@ -37084,8 +37085,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   masterVolume: 0.85
   bgmVolume: 0.3
-  bgm: {fileID: 8300000, guid: 527844e87cc18414eb23469338389295, type: 3}
+  bgm: {fileID: 8300000, guid: 4bf26a10a9d61734b859a9a656cfc66f, type: 3}
   chaseBgm: {fileID: 8300000, guid: d6c6e7155aab69a4abef72773d399009, type: 3}
+  level02Bgm: {fileID: 8300000, guid: 4bf26a10a9d61734b859a9a656cfc66f, type: 3}
+  level02BossBgm: {fileID: 8300000, guid: fe01e46c7d477384f8b5a9c2101995cd, type: 3}
   sfx:
   - id: sfx_dash
     clip: {fileID: 8300000, guid: 801cb21a5283fd74f964eed4494bb057, type: 3}
@@ -37126,6 +37129,24 @@ MonoBehaviour:
   - id: sfx_iai_slash
     clip: {fileID: 8300000, guid: 76d3533dc2ea64b44921fc6937206b25, type: 3}
     volumeScale: 1.1
+  - id: sfx_charge
+    clip: {fileID: 8300000, guid: ef3c311702a4df1419537dba668f2fec, type: 3}
+    volumeScale: 1
+  - id: sfx_parry_cut
+    clip: {fileID: 8300000, guid: da44c15420427e2429d6f40b1cd5b00e, type: 3}
+    volumeScale: 1
+  - id: sfx_parry_perfect
+    clip: {fileID: 8300000, guid: dab820201e043da489e99c41a7fc546b, type: 3}
+    volumeScale: 1
+  - id: sfx_parry_chain
+    clip: {fileID: 8300000, guid: 4374ae8c35c3c7845b9c53e7e09a6a0a, type: 3}
+    volumeScale: 1
+  - id: sfx_boss_charge
+    clip: {fileID: 8300000, guid: 0e81f1fb8d4983141b762491f9095b41, type: 3}
+    volumeScale: 1
+  - id: sfx_boss_break
+    clip: {fileID: 8300000, guid: f247102e893263a46af75af55e56df1b, type: 3}
+    volumeScale: 1
 --- !u!114 &658396474
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46787,6 +46808,7 @@ MonoBehaviour:
   warningSeconds: 1.4
   previewSpeed: -12
   previewSeconds: 1.2
+  bgmOnTrigger: {fileID: 8300000, guid: fe01e46c7d477384f8b5a9c2101995cd, type: 3}
 --- !u!1 &972650569
 GameObject:
   m_ObjectHideFlags: 0
@@ -56836,6 +56858,7 @@ MonoBehaviour:
   warningSeconds: 1.4
   previewSpeed: -12
   previewSeconds: 1.2
+  bgmOnTrigger: {fileID: 8300000, guid: fe01e46c7d477384f8b5a9c2101995cd, type: 3}
 --- !u!1 &1124853091
 GameObject:
   m_ObjectHideFlags: 0
@@ -69462,6 +69485,7 @@ MonoBehaviour:
   warningSeconds: 1.4
   previewSpeed: -12
   previewSeconds: 1.2
+  bgmOnTrigger: {fileID: 8300000, guid: fe01e46c7d477384f8b5a9c2101995cd, type: 3}
 --- !u!1 &1412481559
 GameObject:
   m_ObjectHideFlags: 0
@@ -70103,6 +70127,7 @@ MonoBehaviour:
   warningSeconds: 1.4
   previewSpeed: -12
   previewSeconds: 1.2
+  bgmOnTrigger: {fileID: 8300000, guid: fe01e46c7d477384f8b5a9c2101995cd, type: 3}
 --- !u!1 &1434624320
 GameObject:
   m_ObjectHideFlags: 0
@@ -84760,6 +84785,7 @@ MonoBehaviour:
   warningSeconds: 1.4
   previewSpeed: -12
   previewSeconds: 1.2
+  bgmOnTrigger: {fileID: 8300000, guid: fe01e46c7d477384f8b5a9c2101995cd, type: 3}
 --- !u!1 &1995054152
 GameObject:
   m_ObjectHideFlags: 0

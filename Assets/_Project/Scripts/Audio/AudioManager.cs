@@ -18,7 +18,21 @@ namespace TiantaiDash
             [Range(0f, 2f)] public float volumeScale = 1f;
         }
 
-        public static AudioManager Instance { get; private set; }
+        static AudioManager _instance;
+
+        /// <summary>
+        /// 懒查找兜底：场景切换瞬间旧场景 OnDestroy 可能晚于新场景 Awake，
+        /// 静态引用会短暂为空；下一次播放入口仍能找到当前场景的 AudioManager。
+        /// </summary>
+        public static AudioManager Instance
+        {
+            get
+            {
+                if (_instance == null) _instance = FindObjectOfType<AudioManager>();
+                return _instance;
+            }
+            private set { _instance = value; }
+        }
 
         const int Voices = 10;
 
@@ -30,6 +44,10 @@ namespace TiantaiDash
         public AudioClip bgm;
         [Tooltip("追逐段专用 BGM（进段交叉淡入、出段淡出）；留空则追逐段沿用常驻 BGM")]
         public AudioClip chaseBgm;
+        [Tooltip("第二关雨街常驻 BGM；由 GameBootstrap 按场景自动切换")]
+        public AudioClip level02Bgm;
+        [Tooltip("第二关广告牌 Boss 段 BGM；由 Boss 屏触发器切入")]
+        public AudioClip level02BossBgm;
 
         [Header("音效（id 必须和代码里的一致）")]
         public SfxClip[] sfx =
@@ -48,6 +66,13 @@ namespace TiantaiDash
             new SfxClip { id = "sfx_iai_charge" },
             new SfxClip { id = "sfx_iai_full" },
             new SfxClip { id = "sfx_iai_slash" },
+            // 第二关战斗
+            new SfxClip { id = "sfx_charge" },
+            new SfxClip { id = "sfx_parry_cut" },
+            new SfxClip { id = "sfx_parry_perfect" },
+            new SfxClip { id = "sfx_parry_chain" },
+            new SfxClip { id = "sfx_boss_charge" },
+            new SfxClip { id = "sfx_boss_break" },
         };
 
         AudioSource[] _sources;
@@ -60,7 +85,7 @@ namespace TiantaiDash
 
         void Awake()
         {
-            if (Instance != null && Instance != this)
+            if (Instance != null && Instance != this && Instance.gameObject.scene == gameObject.scene)
             {
                 Destroy(this);
                 return;
@@ -121,6 +146,40 @@ namespace TiantaiDash
             src.Play();
         }
 
+        /// <summary>切回主菜单前用 unscaled time 淡出 BGM，不依赖 timeScale。</summary>
+        public static void FadeOutBgm(float fadeTime = 0.4f)
+        {
+            if (Instance == null || Instance._bgmSource == null) return;
+            if (Instance._bgmFade != null) Instance.StopCoroutine(Instance._bgmFade);
+            Instance._bgmFade = Instance.StartCoroutine(Instance.FadeOutRoutine(Mathf.Max(0.02f, fadeTime)));
+        }
+
+        System.Collections.IEnumerator FadeOutRoutine(float duration)
+        {
+            float startMain = _bgmSource != null ? _bgmSource.volume : 0f;
+            float startChase = _chaseSource != null ? _chaseSource.volume : 0f;
+            float t = 0f;
+            while (t < duration)
+            {
+                t += Time.unscaledDeltaTime;
+                float k = 1f - Mathf.Clamp01(t / duration);
+                if (_bgmSource != null) _bgmSource.volume = startMain * k;
+                if (_chaseSource != null) _chaseSource.volume = startChase * k;
+                yield return null;
+            }
+            if (_bgmSource != null)
+            {
+                _bgmSource.Stop();
+                _bgmSource.volume = 0f;
+            }
+            if (_chaseSource != null)
+            {
+                _chaseSource.Stop();
+                _chaseSource.volume = 0f;
+            }
+            _bgmFade = null;
+        }
+
         public static void PlayBgm(float volume = 1f)
         {
             if (Instance == null || Instance._bgmSource == null) return;
@@ -128,6 +187,19 @@ namespace TiantaiDash
             if (Instance.bgm == null) return;
 
             Instance._bgmSource.clip = Instance.bgm;
+            Instance._bgmSource.volume = Instance.bgmVolume * volume;
+            Instance._bgmSource.Play();
+        }
+
+        /// <summary>切换到指定 BGM（第二关雨街 / Boss 段）。同一首正在播则不打断。</summary>
+        public static void SetBgm(AudioClip clip, float volume = 1f)
+        {
+            if (Instance == null || Instance._bgmSource == null || clip == null) return;
+            if (Instance._bgmSource.clip == clip && Instance._bgmSource.isPlaying) return;
+            if (Instance._bgmFade != null) Instance.StopCoroutine(Instance._bgmFade);
+
+            Instance._bgmSource.Stop();
+            Instance._bgmSource.clip = clip;
             Instance._bgmSource.volume = Instance.bgmVolume * volume;
             Instance._bgmSource.Play();
         }

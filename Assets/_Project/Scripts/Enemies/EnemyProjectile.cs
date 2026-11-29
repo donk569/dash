@@ -131,7 +131,7 @@ namespace TiantaiDash
         {
             if (!_active) return;
             Flash(transform.position, new Color(1f, 0.95f, 0.6f, 1f), 1.1f);
-            AudioManager.Play("sfx_hit", 0.7f, 1.2f);
+            AudioManager.Play("sfx_parry_cut", 0.8f, 1f);
             Deactivate();
         }
 

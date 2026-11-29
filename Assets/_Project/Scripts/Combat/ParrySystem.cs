@@ -102,7 +102,7 @@ namespace TiantaiDash
             _player.GrantParryInvulnerability(0.15f);
             TimeJuice.HitStop(0.06f, 0.06f);
             CameraFollow.Shake(0.30f);
-            AudioManager.Play("sfx_iai_full", 0.8f, 1.2f);
+            AudioManager.Play("sfx_parry_perfect", 0.8f, 1f);
             _score?.AddEvent(ScoreEvent.ParryPerfect);
             BladeMemory.Add();
             SpawnParryFx(bullet.transform.position);
@@ -113,7 +113,7 @@ namespace TiantaiDash
             if (_chain >= 3 && _chain % 3 == 0)
             {
                 _score?.AddEvent(ScoreEvent.ParryChain);
-                AudioManager.Play("sfx_select", 0.6f, 1.4f);
+                AudioManager.Play("sfx_parry_chain", 0.7f, 1f);
                 CameraFollow.Shake(0.18f);
             }
         }
