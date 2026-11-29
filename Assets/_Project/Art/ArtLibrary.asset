@@ -41,6 +41,13 @@ MonoBehaviour:
   playerHurt:
   - {fileID: 21300000, guid: 1c5e30eec42242d498c7fab3fe819dd6, type: 3}
   - {fileID: 21300000, guid: f1e4d190cd3ca1442afa65e51ebb1dd6, type: 3}
+  playerDeath:
+  - {fileID: 21300000, guid: d0bbb93f6c9311a4fb595f1daa280924, type: 3}
+  - {fileID: 21300000, guid: 2228e8783430a7c4ebeab31b45ca0e06, type: 3}
+  - {fileID: 21300000, guid: 855dbe7466fbad44bb40126bdd3aa12c, type: 3}
+  - {fileID: 21300000, guid: 2fc7bcec6573b544fb3982b05aea46c1, type: 3}
+  - {fileID: 21300000, guid: 013ec0170cd889140b46cd722ca3bd05, type: 3}
+  - {fileID: 21300000, guid: 947683c6fc7d99a428d61dee1da46b84, type: 3}
   playerCharge:
   - {fileID: 21300000, guid: ca4d24ca21f5ced4cbe083c31ee8edb1, type: 3}
   - {fileID: 21300000, guid: fa6a64818949bbd4799c1cd64d0bfaaa, type: 3}
@@ -56,9 +63,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: cf48a8aa0777acf4da639016be9b59d1, type: 3}
   - {fileID: 21300000, guid: 6f29747f4468e5d44aea6ce44a4202d4, type: 3}
   - {fileID: 21300000, guid: 69a93efd87c639a4ab9c08956354f3b3, type: 3}
-  tileRoof: {fileID: 21300000, guid: 16c48f233f2eb1840a354d3899ade304, type: 3}
+  tileRoof: {fileID: 21300000, guid: 78cc820f214fe4e4a9e584f3b81ba620, type: 3}
   tileWall: {fileID: 21300000, guid: 0ffc4917ccb91fc45a118179625eb3d3, type: 3}
-  tileFloat: {fileID: 21300000, guid: c8e98b3b82faa99498fd2ca574460785, type: 3}
+  tileFloat: {fileID: 21300000, guid: 16e9587c386ff8c49987b29706272fd7, type: 3}
   tileNeon: {fileID: 21300000, guid: f1e505056c2f29e4f891425a9af61a32, type: 3}
   tilePipe: {fileID: 21300000, guid: f0f3f28976e592e4cae9550e87221678, type: 3}
   dashArrow: {fileID: 21300000, guid: a9aec41da8be0284da90c4136db23b7a, type: 3}
@@ -101,7 +108,6 @@ MonoBehaviour:
   sword: {fileID: 21300000, guid: 403c24df638291c4cbf365bceccfc498, type: 3}
   sheath: {fileID: 21300000, guid: 8cf3361340939db45970a162bc834a1a, type: 3}
   coin: {fileID: 21300000, guid: 57a4c0466d8d9bf4da766e55b9bc8e65, type: 3}
-  shopIcon: {fileID: 21300000, guid: ed03a7c7a5c421848acf5b7dfd157ae2, type: 3}
   slashArc: {fileID: 21300000, guid: 35781807044aec244a8537c792329c0d, type: 3}
   slashCrescent: {fileID: 21300000, guid: c05357bc8d77eef44ae08dc80ee11f4d, type: 3}
   iaiHorizontal: {fileID: 21300000, guid: 098a86069a874414bb7a72d88b445be6, type: 3}
@@ -154,21 +160,46 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 6a1d2e22ad7cefc468e84c547cfc36e2, type: 3}
   dashIcon: {fileID: 21300000, guid: 7286e26b04d7741429e12f9a4099ed49, type: 3}
   wallVariants:
-  - {fileID: 21300000, guid: c9f388b302149394fa71935ee69614f6, type: 3}
-  - {fileID: 21300000, guid: c9f388b302149394fa71935ee69614f6, type: 3}
-  - {fileID: 21300000, guid: 5ef4e1bb353fafa40a8bb67f9fb56d3b, type: 3}
-  - {fileID: 21300000, guid: 4af2b85a2d69f8c4fa6b4ea64e7f6fdf, type: 3}
   - {fileID: 21300000, guid: bad5bad26e89530438e702ab3ab5b9d6, type: 3}
   - {fileID: 21300000, guid: 70ded4cfc35ea8d418737e08b726237e, type: 3}
   - {fileID: 21300000, guid: 995005fc8e1850b41972914c4a8f053f, type: 3}
   - {fileID: 21300000, guid: 823ea621228fa844ba3af06b9d7c0775, type: 3}
+  - {fileID: 21300000, guid: c9f388b302149394fa71935ee69614f6, type: 3}
+  - {fileID: 21300000, guid: 5ef4e1bb353fafa40a8bb67f9fb56d3b, type: 3}
+  - {fileID: 21300000, guid: 4af2b85a2d69f8c4fa6b4ea64e7f6fdf, type: 3}
   fireEscape: {fileID: 21300000, guid: 1796847ccd43ddc4dabadf44bbcbc242, type: 3}
   pipes: {fileID: 21300000, guid: 7d3df51712878714b800ff9a6f13db22, type: 3}
   neonStrip: {fileID: 21300000, guid: 91b8f6999de66cc45afdcd1f73b5d16a, type: 3}
   slabHazard: {fileID: 21300000, guid: 467615b4f9149bb4a9886ac366119955, type: 3}
   starSprite: {fileID: 21300000, guid: 1879554a21e3d284b86d555d9b5bc328, type: 3}
   sparkSprite: {fileID: 21300000, guid: 7ed236eda145f67478448a557100dc0c, type: 3}
-  sky: {fileID: 21300000, guid: 2a000380256f4b14cb0fd7d4a848c321, type: 3}
-  bgFar: {fileID: 21300000, guid: 0a55465dce2360c48ac6f0dac4bf3327, type: 3}
-  bgMid: {fileID: 21300000, guid: 16702bed311f7c8468fd4a024a5155af, type: 3}
-  bgNear: {fileID: 21300000, guid: 6ad9c74d7a147164eb2958f33d53fb13, type: 3}
+  sky: {fileID: 21300000, guid: 1f34696a73e46d54a8f0c69c6e61d256, type: 3}
+  bgFar: {fileID: 21300000, guid: 01b31b5eec1cbfb4c84a0fa926f1985e, type: 3}
+  bgMid: {fileID: 21300000, guid: 4d8f729b066d7db41b183186f4406a9c, type: 3}
+  bgNear: {fileID: 21300000, guid: 785958e3b3e502f4da857f5c1ca28ff0, type: 3}
+  playerParry:
+  - {fileID: 21300000, guid: 477a9754649c41baa3eacaea1172ecaa, type: 3}
+  - {fileID: 21300000, guid: db31d88206e7459b95c830eda8b44a01, type: 3}
+  parryFxFrames:
+  - {fileID: 21300000, guid: b28d708851b444088f403cb3de0984a0, type: 3}
+  - {fileID: 21300000, guid: 5ceae713909241daaee765613da7b96a, type: 3}
+  - {fileID: 21300000, guid: c70d2c91279146d98808b356260a8e91, type: 3}
+  - {fileID: 21300000, guid: badfdb9d889047f7a091c7dd279c1b81, type: 3}
+  shooterDroneFrames:
+  - {fileID: 21300000, guid: 3fd3a233c2824758bbe23acec68e011b, type: 3}
+  - {fileID: 21300000, guid: c9a60729ef8e4a60b541a78caf77e703, type: 3}
+  - {fileID: 21300000, guid: e22e490a9a754aa8aa86d00a650d1a29, type: 3}
+  - {fileID: 21300000, guid: 7339db3ac3fb41ea9f9a50ecdc3c1263, type: 3}
+  projectileCore: {fileID: 21300000, guid: d40c5d6aa5024317a2ecfccd8f461053, type: 3}
+  projectileTrail: {fileID: 21300000, guid: 53f5914e43f64cd9a1da5fdfa1b0d29c, type: 3}
+  projectileReflectCore: {fileID: 21300000, guid: 47084c617c914cd084ea52258b17a6f3, type: 3}
+  projectileUnlit: {fileID: 2100000, guid: 3f783da98979f05478d37bb58b66dba1, type: 2}
+  bossBillboardIdle:
+  - {fileID: 21300000, guid: db06479a8e5f4282bed92f0a121cae69, type: 3}
+  - {fileID: 21300000, guid: bd5bc50aa885461c93901b0b67a5d198, type: 3}
+  bossBillboardCharge:
+  - {fileID: 21300000, guid: b43a76baa1c74e248c9ffdad5876a263, type: 3}
+  - {fileID: 21300000, guid: 639bdaa3ef894dc293619ad1c79f626c, type: 3}
+  bossBillboardBroken:
+  - {fileID: 21300000, guid: becd87038a68481989159d07474dcc13, type: 3}
+  - {fileID: 21300000, guid: 3e9b89f9cb344705bc5b23bd1781023c, type: 3}

@@ -10,6 +10,18 @@ namespace TiantaiDash
 
         static readonly List<EnemyProjectile> _all = new List<EnemyProjectile>();
         static Transform _root;
+        static Material _fallbackUnlit;
+
+        static Material Unlit(ArtLibrary art)
+        {
+            if (art != null && art.projectileUnlit != null) return art.projectileUnlit;
+            if (_fallbackUnlit == null)
+            {
+                Shader shader = Shader.Find("Sprites/Default");
+                if (shader != null) _fallbackUnlit = new Material(shader);
+            }
+            return _fallbackUnlit;
+        }
 
         /// <summary>只读语义：调用方不许改列表，只遍历做判定。</summary>
         public static List<EnemyProjectile> All => _all;
@@ -84,10 +96,12 @@ namespace TiantaiDash
             bullet.hitbox = col;
 
             ArtLibrary art = ArtLibrary.Instance;
+            Material unlit = Unlit(art);
             var trailGo = new GameObject("Trail");
             trailGo.transform.SetParent(go.transform, false);
             var trail = trailGo.AddComponent<SpriteRenderer>();
             trail.sprite = art != null ? art.projectileTrail : null;
+            trail.sharedMaterial = unlit;
             trail.sortingOrder = 25;
             bullet.trail = trail;
 
@@ -95,6 +109,7 @@ namespace TiantaiDash
             coreGo.transform.SetParent(go.transform, false);
             var core = coreGo.AddComponent<SpriteRenderer>();
             core.sprite = art != null ? art.projectileCore : null;
+            core.sharedMaterial = unlit;
             core.sortingOrder = 26;
             bullet.core = core;
 

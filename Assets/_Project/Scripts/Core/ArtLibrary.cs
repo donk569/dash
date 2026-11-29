@@ -19,6 +19,8 @@ namespace TiantaiDash
         public Sprite[] playerLand;
         public Sprite[] playerShoot;
         public Sprite[] playerHurt;
+        [Tooltip("死亡倒地动画帧（留空回退受伤帧）")]
+        public Sprite[] playerDeath;
         [Tooltip("居合拔刀蓄力的姿势帧（留空回退 idle）")]
         public Sprite[] playerCharge;
 
@@ -69,7 +71,6 @@ namespace TiantaiDash
         [Tooltip("刀鞘（与 prop_sword 同尺寸同 pivot，直接套在收刀姿态上）")]
         public Sprite sheath;
         public Sprite coin;
-        public Sprite shopIcon;
 
         [Header("居合表现")]
         [Tooltip("刀光条：拉长的渐变刃形，用作残影贴图")]
@@ -130,6 +131,28 @@ namespace TiantaiDash
         public Sprite bgFar;
         public Sprite bgMid;
         public Sprite bgNear;
+
+        [Header("第二关 · 霓虹雨街")]
+        [Tooltip("完美弹反姿势：0 = 横持，1 = 回弹")]
+        public Sprite[] playerParry;
+        [Tooltip("完美弹反特效 4 帧")]
+        public Sprite[] parryFxFrames;
+        [Tooltip("射手无人机悬停 4 帧")]
+        public Sprite[] shooterDroneFrames;
+        [Tooltip("敌方子弹核心")]
+        public Sprite projectileCore;
+        [Tooltip("敌方子弹尾迹")]
+        public Sprite projectileTrail;
+        [Tooltip("反射后的青色子弹核心")]
+        public Sprite projectileReflectCore;
+        [Tooltip("子弹专用无光照材质：避免 2D 灯光把贴图洗成一坨纯色")]
+        public Material projectileUnlit;
+        [Tooltip("广告牌 Boss 待机 2 帧")]
+        public Sprite[] bossBillboardIdle;
+        [Tooltip("广告牌 Boss 蓄力 2 帧")]
+        public Sprite[] bossBillboardCharge;
+        [Tooltip("广告牌 Boss 破碎 2 帧")]
+        public Sprite[] bossBillboardBroken;
 
         static ArtLibrary _cached;
 

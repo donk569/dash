@@ -179,12 +179,12 @@ namespace TiantaiDash.EditorTools
 
             // 所有已占用的横向位置：新怪必须离它们足够远，才不会出现怪物重叠
             var occupied = new List<Vector2>();   // x, 需要保留的横向距离
-            Collect(level, "Shooter Drone", 24f, occupied);
-            Collect(level, "Boss Billboard Screen", 24f, occupied);
-            Collect(level, "Dash Marker", 13f, occupied);
-            Collect(level, "Pickup ", 13f, occupied);
-            Collect(level, "Coin", 7f, occupied);
-            Collect(level, "Portal Exit", 60f, occupied);
+            Collect(level, "Shooter Drone", 16f, occupied);
+            Collect(level, "Boss Billboard Screen", 18f, occupied);
+            Collect(level, "Dash Marker", 10f, occupied);
+            Collect(level, "Pickup ", 10f, occupied);
+            Collect(level, "Coin", 6f, occupied);
+            Collect(level, "Portal Exit", 45f, occupied);
 
             GameObject dronePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Drone.prefab");
             GameObject turretPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Turret.prefab");
@@ -199,9 +199,12 @@ namespace TiantaiDash.EditorTools
                 {
                     Transform t = section.GetChild(j);
                     PlatformPiece pp = t.GetComponent<PlatformPiece>();
-                    if (pp == null || !t.name.StartsWith("Roof_", StringComparison.Ordinal)) continue;
+                    if (pp == null) continue;
+                    bool roof = t.name.StartsWith("Roof_", StringComparison.Ordinal);
+                    bool floating = t.name.StartsWith("Float_", StringComparison.Ordinal);
+                    if (!roof && !floating) continue;
                     float x = t.position.x;
-                    if (x < 120f || x > 1540f || pp.width < 12f) continue;
+                    if (x < 120f || x > 1540f || (roof ? pp.width < 10f : pp.width < 7f)) continue;
                     candidates.Add(new PlatformSlot { X = x, Y = t.position.y, Section = section });
                 }
             }
@@ -211,7 +214,7 @@ namespace TiantaiDash.EditorTools
             int count = 0;
             foreach (PlatformSlot slot in candidates)
             {
-                if (count >= 12) break;
+                if (count >= 11) break;
                 bool blocked = false;
                 foreach (Vector2 o in occupied)
                     if (Mathf.Abs(slot.X - o.x) < o.y) { blocked = true; break; }
@@ -225,7 +228,7 @@ namespace TiantaiDash.EditorTools
                 go.transform.position = new Vector3(slot.X, slot.Y + (drone ? 4.5f : 1.1f), 0f);
                 go.name = (drone ? "Drone L2 " : "Turret L2 ") + (count + 1).ToString("D2") + " x" + slot.X.ToString("F0");
                 ConfigureEnemy(go, art, drone);
-                occupied.Add(new Vector2(slot.X, 26f));   // 怪物彼此至少隔 26u
+                occupied.Add(new Vector2(slot.X, 18f));   // 怪物彼此至少隔 18u
                 placed.Add(go.name + " @x" + slot.X.ToString("F0") + ",y" + go.transform.position.y.ToString("F1"));
                 count++;
             }

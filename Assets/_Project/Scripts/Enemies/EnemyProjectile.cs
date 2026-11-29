@@ -46,18 +46,15 @@ namespace TiantaiDash
             ArtLibrary art = ArtLibrary.Instance;
             if (core != null)
             {
+                // 贴图本身已有洋红/青色细节，别再用 color 乘一层纯色把细节洗掉
                 core.sprite = side == Owner.Player
                     ? (art != null ? art.projectileReflectCore : null)
                     : (art != null ? art.projectileCore : null);
-                core.color = side == Owner.Player
-                    ? new Color(0.55f, 1f, 0.98f, 1f)
-                    : new Color(1f, 0.31f, 0.85f, 1f);
+                core.color = Color.white;
             }
             if (trail != null)
             {
-                trail.color = side == Owner.Player
-                    ? new Color(0.45f, 0.95f, 1f, 0.55f)
-                    : new Color(1f, 0.19f, 0.68f, 0.5f);
+                trail.color = new Color(1f, 1f, 1f, side == Owner.Player ? 0.85f : 0.75f);
                 float facing = speed.x < 0f ? -1f : 1f;
                 trail.transform.localPosition = new Vector3(-facing * 0.16f, 0f, 0f);
                 trail.transform.localRotation = Quaternion.Euler(0f, 0f, facing < 0f ? 180f : 0f);
@@ -153,11 +150,11 @@ namespace TiantaiDash
             if (core != null)
             {
                 core.sprite = art != null ? art.projectileReflectCore : core.sprite;
-                core.color = new Color(0.55f, 1f, 0.98f, 1f);
+                core.color = Color.white;
             }
             if (trail != null)
             {
-                trail.color = new Color(0.45f, 0.95f, 1f, 0.55f);
+                trail.color = new Color(1f, 1f, 1f, 0.85f);
                 float facing = velocity.x < 0f ? -1f : 1f;
                 trail.transform.localPosition = new Vector3(-facing * 0.16f, 0f, 0f);
                 trail.transform.localRotation = Quaternion.Euler(0f, 0f, facing < 0f ? 180f : 0f);
