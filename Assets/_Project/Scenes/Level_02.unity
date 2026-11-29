@@ -5912,10 +5912,11 @@ MonoBehaviour:
   gameplayCamera: {fileID: 615371694}
   screen: {fileID: 665626542}
   warning: {fileID: 79580817}
-  triggerDistance: 26
-  warningSeconds: 0.6
-  fireInterval: 2.2
-  beamWidth: 0.5
+  triggerDistance: 28
+  warningSeconds: 0.7
+  fireInterval: 1.9
+  beamWidth: 1.4
+  beamLength: 26
   damage: 1
 --- !u!1 &132946865
 GameObject:
@@ -60083,10 +60084,11 @@ MonoBehaviour:
   gameplayCamera: {fileID: 615371694}
   screen: {fileID: 846342270}
   warning: {fileID: 597823569}
-  triggerDistance: 26
-  warningSeconds: 0.6
-  fireInterval: 2.2
-  beamWidth: 0.5
+  triggerDistance: 28
+  warningSeconds: 0.7
+  fireInterval: 1.9
+  beamWidth: 1.4
+  beamLength: 26
   damage: 1
 --- !u!1 &970534057
 GameObject:
@@ -71851,10 +71853,11 @@ MonoBehaviour:
   gameplayCamera: {fileID: 615371694}
   screen: {fileID: 1817889310}
   warning: {fileID: 772377016}
-  triggerDistance: 26
-  warningSeconds: 0.6
-  fireInterval: 2.2
-  beamWidth: 0.5
+  triggerDistance: 28
+  warningSeconds: 0.7
+  fireInterval: 1.9
+  beamWidth: 1.4
+  beamLength: 26
   damage: 1
 --- !u!1 &1125509825
 GameObject:
@@ -87708,10 +87711,11 @@ MonoBehaviour:
   gameplayCamera: {fileID: 615371694}
   screen: {fileID: 1643706782}
   warning: {fileID: 146828952}
-  triggerDistance: 26
-  warningSeconds: 0.6
-  fireInterval: 2.2
-  beamWidth: 0.5
+  triggerDistance: 28
+  warningSeconds: 0.7
+  fireInterval: 1.9
+  beamWidth: 1.4
+  beamLength: 26
   damage: 1
 --- !u!1 &1410317435
 GameObject:
@@ -88844,10 +88848,11 @@ MonoBehaviour:
   gameplayCamera: {fileID: 615371694}
   screen: {fileID: 1767894857}
   warning: {fileID: 1408222478}
-  triggerDistance: 26
-  warningSeconds: 0.6
-  fireInterval: 2.2
-  beamWidth: 0.5
+  triggerDistance: 28
+  warningSeconds: 0.7
+  fireInterval: 1.9
+  beamWidth: 1.4
+  beamLength: 26
   damage: 1
 --- !u!1001 &1429673567
 PrefabInstance:
@@ -112190,10 +112195,11 @@ MonoBehaviour:
   gameplayCamera: {fileID: 615371694}
   screen: {fileID: 305098711}
   warning: {fileID: 68984264}
-  triggerDistance: 26
-  warningSeconds: 0.6
-  fireInterval: 2.2
-  beamWidth: 0.5
+  triggerDistance: 28
+  warningSeconds: 0.7
+  fireInterval: 1.9
+  beamWidth: 1.4
+  beamLength: 26
   damage: 1
 --- !u!1 &1989697535
 GameObject:

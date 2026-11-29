@@ -74,10 +74,11 @@ namespace TiantaiDash.EditorTools
                 electric.gameplayCamera = cam;
                 electric.screen = FindChildComponent<SpriteRenderer>(t, "Screen");
                 electric.warning = FindChildContains<SpriteRenderer>(t, "Magenta charge");
-                electric.triggerDistance = 26f;
-                electric.warningSeconds = 0.6f;
-                electric.fireInterval = 2.2f;
-                electric.beamWidth = 0.5f;
+                electric.triggerDistance = 28f;
+                electric.warningSeconds = 0.7f;
+                electric.fireInterval = 1.9f;
+                electric.beamWidth = 1.4f;
+                electric.beamLength = 26f;
                 electric.damage = 1;
                 EditorUtility.SetDirty(electric);
                 count++;

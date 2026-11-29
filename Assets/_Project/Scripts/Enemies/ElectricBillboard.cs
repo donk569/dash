@@ -15,14 +15,18 @@ namespace TiantaiDash
 
         [Tooltip("玩家进入牌子左侧多少米开始预警")]
         public float triggerDistance = 26f;
-        public float warningSeconds = 0.6f;
-        public float fireInterval = 2.2f;
-        public float beamWidth = 0.5f;
+        public float warningSeconds = 0.7f;
+        public float fireInterval = 1.9f;
+        [Tooltip("电柱视觉宽度；实际命中列宽约为它的一半再加 0.45")]
+        public float beamWidth = 1.4f;
+        [Tooltip("电柱最短长度，直接拉到屏幕外")]
+        public float beamLength = 26f;
         public int damage = 1;
 
         enum Phase { Idle, Warning, Cooldown }
         Phase _phase;
         float _timer;
+        SpriteRenderer _warningBeam;
 
         void Awake()
         {
@@ -38,6 +42,7 @@ namespace TiantaiDash
             }
             if (gameplayCamera == null) gameplayCamera = Camera.main;
             ShowFrame(false);
+            EnsureWarningBeam();
         }
 
         void Update()
@@ -61,9 +66,11 @@ namespace TiantaiDash
                 bool blink = Mathf.FloorToInt(_timer * 12f) % 2 == 0;
                 if (warning != null) warning.enabled = blink;
                 ShowFrame(true);
+                ShowWarningBeam(true);
                 if (_timer >= warningSeconds)
                 {
                     if (warning != null) warning.enabled = false;
+                    ShowWarningBeam(false);
                     Strike();
                     _phase = Phase.Cooldown;
                     _timer = 0f;
@@ -71,6 +78,7 @@ namespace TiantaiDash
                 return;
             }
 
+            ShowWarningBeam(false);
             ShowFrame(false);
             if (_timer >= fireInterval)
             {
@@ -87,20 +95,53 @@ namespace TiantaiDash
         {
             float x = transform.position.x;
             float top = transform.position.y - 0.9f;
-            float bottom = player != null ? Mathf.Min(player.position.y - 1.5f, top - 4f) : top - 12f;
-            float length = Mathf.Max(2f, top - bottom);
+            float length = Mathf.Max(2f, beamLength);
+            float bottom = top - length;
 
             SpawnBeam(x, (top + bottom) * 0.5f, length);
             AudioManager.Play("sfx_impact", 0.65f, 1.15f);
-            CameraFollow.Shake(0.12f);
+            CameraFollow.Shake(0.14f);
 
             PlayerHealth health = player != null ? player.GetComponent<PlayerHealth>() : null;
-            bool inColumn = Mathf.Abs(player.position.x - x) < beamWidth * 0.5f + 0.35f;
+            // 命中列比视觉稍宽一点，站得太近边缘也会被电到
+            bool inColumn = Mathf.Abs(player.position.x - x) < beamWidth * 0.5f + 0.45f;
             bool inHeight = player.position.y < top && player.position.y > bottom - 1f;
             if (health != null && !health.IsDead && inColumn && inHeight)
                 health.TakeDamage(damage);
 
-            SpawnSparks(new Vector3(x, bottom + 0.2f, 0f));
+            float sparkY = player != null ? Mathf.Max(bottom, player.position.y - 1.5f) : bottom + 0.2f;
+            SpawnSparks(new Vector3(x, sparkY, 0f));
+        }
+
+        void EnsureWarningBeam()
+        {
+            if (_warningBeam != null) return;
+            ArtLibrary art = ArtLibrary.Instance;
+            if (art == null || art.white == null) return;
+            var go = new GameObject("Beam warning");
+            go.transform.SetParent(transform, false);
+            _warningBeam = go.AddComponent<SpriteRenderer>();
+            _warningBeam.sprite = art.white;
+            _warningBeam.drawMode = SpriteDrawMode.Tiled;
+            _warningBeam.sortingOrder = 23;
+            go.SetActive(false);
+        }
+
+        void ShowWarningBeam(bool on)
+        {
+            if (_warningBeam == null)
+            {
+                EnsureWarningBeam();
+                if (_warningBeam == null) return;
+            }
+            _warningBeam.gameObject.SetActive(on);
+            if (!on) return;
+
+            float length = Mathf.Max(2f, beamLength);
+            _warningBeam.transform.localPosition = new Vector3(0f, -0.9f - length * 0.5f, 0f);
+            _warningBeam.size = new Vector2(beamWidth * 0.8f, length);
+            float alpha = 0.12f + 0.10f * Mathf.Abs(Mathf.Sin(Time.time * 18f));
+            _warningBeam.color = new Color(0.65f, 0.4f, 1f, alpha);
         }
 
         void SpawnBeam(float x, float y, float length)
