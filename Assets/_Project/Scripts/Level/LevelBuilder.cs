@@ -426,23 +426,21 @@ namespace TiantaiDash
             go.layer = GameLayers.Trigger;
             Transform root = go.transform;
 
-            if (art != null)
-            {
-                if (art.bigBanners != null && art.bigBanners.Length > 0 && root.Find("Banner") == null)
-                {
-                    GameObject b = AddSprite(root, "Banner", new Vector3(0f, 7f, 0f), art.bigBanners[0], Color.white, 2);
-                    b.transform.localScale = new Vector3(2f, 2f, 1f);
-                }
-                if (art.openSign != null && root.Find("Open") == null)
-                {
-                    GameObject s = AddSprite(root, "Open", new Vector3(-5f, 3f, 0f), art.openSign, Color.white, 2);
-                    s.transform.localScale = new Vector3(2f, 2f, 1f);
-                }
-                if (art.controlBox != null && root.Find("Box") == null)
-                {
-                    AddSprite(root, "Box", new Vector3(5f, 1.2f, 0f), art.controlBox, Color.white, 1);
-                }
-            }
+            // 两关终点统一用霓虹门素材（与 Level_02 传送门同一套）
+            Sprite approach = null, threshold = null, field = null, frame = null;
+#if UNITY_EDITOR
+            const string neonRoot = "Assets/_Project/Art/Sprites/Props/NeonRain/";
+            approach = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(neonRoot + "exit_checkpoint_approach.png");
+            threshold = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(neonRoot + "exit_checkpoint_threshold.png");
+            field = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(neonRoot + "exit_checkpoint_field.png");
+            frame = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(neonRoot + "exit_checkpoint_frame.png");
+#endif
+            if (art != null && art.openSign != null && root.Find("Open") == null)
+                AddSprite(root, "Open", new Vector3(-5f, 3f, 0f), art.openSign, Color.white, 2);
+            AddTiled(root, "Approach Rail and Beacons", new Vector3(-14f, 2.25f, 0f), new Vector2(17f, 4.5f), approach, Color.white, 2);
+            AddTiled(root, "Threshold and Rain Reflections", new Vector3(-9f, -0.5f, 0f), new Vector2(26f, 2f), threshold, Color.white, 2);
+            AddTiled(root, "Cyan Transit Field", new Vector3(-1f, 2.63f, 0f), new Vector2(6f, 5.3f), field, Color.white, 3);
+            AddTiled(root, "Industrial Gate Frame", new Vector3(-1f, 3.5f, 0f), new Vector2(10f, 7f), frame, Color.white, 4);
 
             var portal = go.GetComponent<PortalExit>();
             if (portal == null) portal = go.AddComponent<PortalExit>();
