@@ -39,21 +39,13 @@ namespace TiantaiDash
                 Vector3 screen = gameplayCamera.WorldToViewportPoint(warning.transform.position);
                 if (screen.z <= 0 || screen.x < 0 || screen.x > 1 || screen.y < 0 || screen.y > 1) return;
                 _triggered = true;
-                if (gameObject.name.StartsWith("Boss Billboard Screen", System.StringComparison.Ordinal))
-                    AudioManager.Play("sfx_boss_charge", 0.6f, 1f);
-                if (bgmOnTrigger != null) AudioManager.SetBgm(bgmOnTrigger);
             }
 
             _elapsed += Time.deltaTime;
             warning.enabled = _elapsed < warningSeconds && Mathf.FloorToInt(_elapsed * 12f) % 2 == 0;
             if (trajectory == null)
             {
-                if (_elapsed >= warningSeconds)
-                {
-                    if (gameObject.name.StartsWith("Boss Billboard Screen", System.StringComparison.Ordinal))
-                        AudioManager.Play("sfx_boss_break", 0.7f, 1f);
-                    enabled = false;
-                }
+                if (_elapsed >= warningSeconds) enabled = false;
                 return;
             }
 
