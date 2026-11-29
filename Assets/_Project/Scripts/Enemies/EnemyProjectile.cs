@@ -123,13 +123,30 @@ namespace TiantaiDash
             }
         }
 
-        /// <summary>被刀切碎：不给无敌、不加连击，只留一个小火花。</summary>
+        /// <summary>被刀切碎：给一点顿帧和火花，让普通挥刀也能明确看到"打爆子弹"。</summary>
         public void Cut()
         {
             if (!_active) return;
-            Flash(transform.position, new Color(1f, 0.95f, 0.6f, 1f), 1.1f);
+            Vector3 at = transform.position;
+            Flash(at, new Color(1f, 0.95f, 0.6f, 1f), 1.1f);
+            SpawnCutFx(at);
+            TimeJuice.HitStop(0.035f, 0.08f);
+            CameraFollow.Shake(0.08f);
             AudioManager.Play("sfx_parry_cut", 0.8f, 1f);
             Deactivate();
+        }
+
+        static void SpawnCutFx(Vector3 at)
+        {
+            ArtLibrary art = ArtLibrary.Instance;
+            if (art == null || art.parryFxFrames == null || art.parryFxFrames.Length == 0) return;
+            for (int i = 0; i < Mathf.Min(2, art.parryFxFrames.Length); i++)
+            {
+                FxSprite fx = FxSprite.Spawn(art.parryFxFrames[i], at, Vector2.zero,
+                    new Color(1f, 0.92f, 0.7f, 1f), 0.1f + i * 0.03f, 0.9f + i * 0.2f, 27);
+                fx.drag = 0f;
+                fx.grow = 0.4f;
+            }
         }
 
         /// <summary>完美弹反：掉头、加速、换青色与友方归属。</summary>

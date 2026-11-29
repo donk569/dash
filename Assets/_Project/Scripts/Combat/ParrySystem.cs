@@ -49,7 +49,8 @@ namespace TiantaiDash
             _lastDamageTaken = _player.DamageTakenCount;
             if (_chain > 0 && Time.time - _lastPerfectAt > ChainWindow) BreakChain();
 
-            float radius = combat.CurrentRadius * 1.15f;
+            // 比敌人判定更宽一点，保证普通挥刀也能稳定扫到高速子弹
+            float radius = Mathf.Max(combat.CurrentRadius * 1.5f, 1.0f);
             combat.sword.SamplePoints(_samples);
 
             var all = ProjectilePool.All;
@@ -57,7 +58,9 @@ namespace TiantaiDash
             {
                 EnemyProjectile bullet = all[i];
                 if (bullet == null || !bullet.IsActive || bullet.Side != EnemyProjectile.Owner.Enemy) continue;
-                if (!TouchesSword(bullet.transform.position, radius)) continue;
+                Vector3 now = bullet.transform.position;
+                Vector3 prev = now - (Vector3)(bullet.Velocity * Time.deltaTime);
+                if (!TouchesSword(now, radius) && !TouchesSword(prev, radius)) continue;
 
                 if (IsPerfect(bullet, _player.transform.position))
                 {
