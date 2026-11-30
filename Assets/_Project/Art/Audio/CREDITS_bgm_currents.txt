@@ -1,0 +1,12 @@
+BGM: "Currents"
+Author: tricksntraps
+Source: https://opengameart.org/content/t-t-free-cyberpunk-pack
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+
+Downloaded: 2026-11-30
+Original file: Currents.ogg (15.4 MB)
+Local file:   bgm_neon_currents.ogg (normalized to -14 LUFS, Vorbis q4)
+Used for:     《天台疾行》第二关常驻 BGM。
+
+CC0 允许商用、修改、再分发，无需署名；此处保留来源信息仅为可追溯。
