@@ -16,6 +16,7 @@ namespace TiantaiDash
         public float baseSpeed = 18f;
 
         Rigidbody2D _rb;
+        PlayerJump _jump;
         bool _dashing;
         bool _hold;
         float _holdFactor;
@@ -30,11 +31,23 @@ namespace TiantaiDash
         {
             get
             {
-                if (_dashing) return baseSpeed * _dashMultiplier;
-                if (_hold) return baseSpeed * Mathf.Clamp01(_holdFactor);
-                return baseSpeed;
+                var growth = UpgradeManager.Instance;
+                bool grounded = _jump == null || _jump.IsGrounded;
+                float speed = baseSpeed * (growth != null ? growth.SpeedCoreMultiplier(grounded, _dashing) : 1f);
+                if (_dashing)
+                {
+                    float boost = growth != null && growth.GetLevel(GrowthKind.Dash) >= 2
+                        ? growth.Settings.dashSpeedMultiplier : 1f;
+                    return speed * _dashMultiplier * boost;
+                }
+
+                if (growth != null) speed *= growth.LandingSpeedMultiplier;
+                return _hold ? speed * Mathf.Clamp01(_holdFactor) : speed;
             }
         }
+
+        /// <summary>正在冲刺（视觉层用它决定姿态）。</summary>
+        public bool IsDashing => _dashing;
 
         /// <summary>蓄力减速中。</summary>
         public bool IsHeld => _hold;
@@ -45,6 +58,7 @@ namespace TiantaiDash
         void Awake()
         {
             _rb = GetComponent<Rigidbody2D>();
+            _jump = GetComponent<PlayerJump>();
         }
 
         void FixedUpdate()

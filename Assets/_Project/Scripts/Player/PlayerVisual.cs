@@ -22,12 +22,16 @@ namespace TiantaiDash
         public Sprite[] landFrames;
         public Sprite[] shootFrames;
         public Sprite[] hurtFrames;
+        [Tooltip("死亡倒地动画帧（留空回退受伤帧）")]
+        public Sprite[] deathFrames;
         [Tooltip("居合拔刀蓄力的姿势帧（留空回退 idle）。建议用下蹲/低姿态的帧")]
         public Sprite[] chargeFrames;
 
         [Header("帧率")]
         public float runFps = 13f;
         public float idleFps = 4f;
+        [Tooltip("死亡动画帧率；播完停在最后一帧")]
+        public float deathFps = 11f;
         [Tooltip("跑速基准，用来让跑步动画跟随移动速度")]
         public float speedReference = 18f;
 
@@ -60,6 +64,12 @@ namespace TiantaiDash
         [Range(0f, 0.4f)] public float squashAmount = 0.16f;
         public float squashRecover = 1.1f;
 
+        [Header("冲刺姿态")]
+        [Tooltip("冲刺时身体前倾角度")]
+        public float dashLean = 18f;
+        [Tooltip("冲刺时压扁比例（横向会同步拉长）")]
+        [Range(0f, 0.25f)] public float dashSquash = 0.08f;
+
         enum Pose { Idle, Run, Rise, Fall, Land, Shoot, Charge, Dead }
 
         SpriteRenderer _sr;
@@ -87,6 +97,8 @@ namespace TiantaiDash
         float _landUntil;
         float _squash;
         float _lean;
+        float _deathAt;
+        bool _deathStarted;
 
         void Awake()
         {
@@ -160,6 +172,7 @@ namespace TiantaiDash
             landFrames = art.playerLand;
             shootFrames = art.playerShoot;
             hurtFrames = art.playerHurt;
+            deathFrames = art.playerDeath;
             chargeFrames = art.playerCharge;
         }
 
@@ -228,8 +241,15 @@ namespace TiantaiDash
             _clock += Time.deltaTime;
             UpdateSquash();
 
+            if (_health != null && !_health.IsDead) _deathStarted = false;
+
             if (_health != null && _health.IsDead)
             {
+                if (!_deathStarted)
+                {
+                    _deathStarted = true;
+                    _deathAt = Time.unscaledTime;
+                }
                 SetPose(Pose.Dead);
                 ApplyFrame();
                 return;
@@ -249,6 +269,14 @@ namespace TiantaiDash
                 {
                     SetPose(Pose.Charge);
                 }
+                ApplyFrame();
+                return;
+            }
+
+            // 冲刺：用跑步帧但身体前倾 + 压扁拉伸，避免像"平移"
+            if (_runner != null && _runner.IsDashing)
+            {
+                SetPose(Pose.Run);
                 ApplyFrame();
                 return;
             }
@@ -301,7 +329,7 @@ namespace TiantaiDash
             switch (_pose)
             {
                 case Pose.Dead:
-                    frame = First(hurtFrames);
+                    frame = DeathFrame();
                     break;
 
                 case Pose.Shoot:
@@ -341,11 +369,27 @@ namespace TiantaiDash
             if (frame != null) _sr.sprite = frame;
         }
 
+        /// <summary>冲刺起步瞬间直接进前倾/压扁姿态，冻结帧里也能看出蓄力。</summary>
+        public void PlayDashStartPose()
+        {
+            _lean = dashLean;
+            if (squashEnabled) _squash = -dashSquash;
+        }
+
+        /// <summary>冲刺结束的落地压扁，给"刹住"一个形体反馈。</summary>
+        public void PlayDashRecovery()
+        {
+            if (!squashEnabled) return;
+            _squash = -dashSquash * 1.5f;
+        }
+
         void UpdateSquash()
         {
             if (!squashEnabled || _visual == null) return;
 
-            _squash = Mathf.MoveTowards(_squash, 0f, squashRecover * Time.deltaTime);
+            bool dashing = _runner != null && _runner.IsDashing;
+            float targetSquash = dashing ? -dashSquash : 0f;
+            _squash = Mathf.MoveTowards(_squash, targetSquash, squashRecover * Time.deltaTime);
 
             MaxSquashSeen = Mathf.Max(MaxSquashSeen, Mathf.Abs(_squash));
 
@@ -359,11 +403,22 @@ namespace TiantaiDash
 
             // 挥剑时身体前压（只转视觉，碰撞体不动）；蓄力时压得少一点，保持"蓄势站定"的感觉
             float wantLean = 0f;
-            if (_iai != null && _iai.IsChargePhase) wantLean = chargeLean;
+            if (dashing) wantLean = dashLean;
+            else if (_iai != null && _iai.IsChargePhase) wantLean = chargeLean;
             else if (_combat != null && _combat.IsBusy) wantLean = attackLean;
 
             _lean = Mathf.MoveTowards(_lean, wantLean, leanSpeed * Time.deltaTime);
             _visual.localRotation = Quaternion.Euler(0f, 0f, -_lean);
+        }
+
+        /// <summary>死亡帧：从死亡瞬间按真实时间播放，播完停在最后一帧。</summary>
+        Sprite DeathFrame()
+        {
+            if (!Has(deathFrames)) return First(hurtFrames);
+            if (deathFrames.Length == 1) return deathFrames[0];
+            float elapsed = Mathf.Max(0f, Time.unscaledTime - _deathAt);
+            int index = Mathf.Clamp(Mathf.FloorToInt(elapsed * deathFps), 0, deathFrames.Length - 1);
+            return deathFrames[index];
         }
 
         /// <summary>攻击帧：按 SwordSwing.AttackProgress 在整套攻击帧里取样。</summary>

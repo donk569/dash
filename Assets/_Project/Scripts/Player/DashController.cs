@@ -8,7 +8,6 @@ namespace TiantaiDash
     public class DashController : MonoBehaviour
     {
         public float baseDuration = 0.55f;
-        public float durationBonusPerLevel = 0.4f;
         public float speedMultiplier = 2.6f;
         public float shockwaveRadius = 4f;
         public float impactRadius = 2.2f;
@@ -31,15 +30,21 @@ namespace TiantaiDash
         public event Action OnDashStarted;
         public event Action OnDashEnded;
 
-        public int DistanceLevel { get; private set; }
-        public bool ShockwaveUnlocked { get; private set; }
         public bool IsDashing { get; private set; }
         public int DashCount { get; private set; }
 
-        float _dashEndTime;
+        double _dashStartedAt;
         readonly HashSet<int> _rammedThisDash = new HashSet<int>();
 
-        public float CurrentDuration => baseDuration * (1f + durationBonusPerLevel * DistanceLevel);
+        public float CurrentDuration
+        {
+            get
+            {
+                var growth = UpgradeManager.Instance;
+                return baseDuration * (growth != null && growth.GetLevel(GrowthKind.Dash) >= 1
+                    ? growth.Settings.dashDurationMultiplier : 1f);
+            }
+        }
 
         /// <summary>中键冲刺是否可用。</summary>
         public bool ManualDashReady => Time.time >= _manualReadyAt;
@@ -87,10 +92,12 @@ namespace TiantaiDash
                 return;
             }
 
+            if (!gm.IsPlaying) return;
+
             if (_rb != null) LastDashPeakSpeed = Mathf.Max(LastDashPeakSpeed, Mathf.Abs(_rb.velocity.x));
             if (ramDamage) RamEnemies();
 
-            if (Time.time >= _dashEndTime) EndDash(true);
+            if (Time.timeAsDouble >= _dashStartedAt + CurrentDuration) EndDash(true);
         }
 
         public void TriggerDash()
@@ -107,7 +114,7 @@ namespace TiantaiDash
             LastDashPeakSpeed = 0f;
             _dashStartX = transform.position.x;
             if (_rb == null) _rb = GetComponent<Rigidbody2D>();
-            _dashEndTime = Time.time + CurrentDuration;
+            _dashStartedAt = Time.timeAsDouble;
 
             if (runner != null)
             {
@@ -116,6 +123,9 @@ namespace TiantaiDash
                 runner.SetDashActive(true, speedMultiplier);
             }
 
+            // 起步先冻 3 帧（≈0.05s），把"按下"和"飞出去"分开；时间冻结期间
+            // 起步特效已经出现，恢复时间的瞬间角色才弹出去。
+            TimeJuice.HitStop(0.05f, 0f);
             if (OnDashStarted != null) OnDashStarted();
         }
 
@@ -146,7 +156,9 @@ namespace TiantaiDash
             IsDashing = false;
             LastDashDistance = transform.position.x - _dashStartX;
             if (runner != null) runner.SetDashActive(false, speedMultiplier);
-            if (fireShockwave && ShockwaveUnlocked) Shockwave();
+            var growth = UpgradeManager.Instance;
+            if (fireShockwave && growth != null && growth.GetLevel(GrowthKind.Dash) >= 3)
+                Shockwave(growth.Settings.shockwaveDamage + growth.AttackDamageBonus);
 
             if (OnDashEnded != null) OnDashEnded();
         }
@@ -193,30 +205,36 @@ namespace TiantaiDash
             return art != null ? art.FirstFrame(art.hitFrames) : null;
         }
 
-        void Shockwave()
-        {
-            Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position + Vector3.up * 1.2f,
-                shockwaveRadius, GameLayers.EnemyMask);
+        readonly HashSet<IDamageable> _shockwaveTargets = new HashSet<IDamageable>();
 
+        void Shockwave(int damage)
+        {
+            Vector3 center = transform.position + Vector3.up * 1.2f;
+            Sprite ring = GrowthArt.Instance != null ? GrowthArt.Instance.shockwave : null;
+            if (ring != null)
+            {
+                FxSprite fx = FxSprite.Spawn(ring, center, Vector2.zero,
+                    new Color(0.82f, 1f, 1f, 0.78f), 0.34f, shockwaveRadius * 0.75f / ring.bounds.size.x, 24);
+                fx.grow = 1.67f;
+                fx.shrink = false;
+            }
+
+            _shockwaveTargets.Clear();
+            Collider2D[] hits = Physics2D.OverlapCircleAll(center, shockwaveRadius, GameLayers.EnemyMask);
             for (int i = 0; i < hits.Length; i++)
             {
                 IDamageable target = hits[i].GetComponentInParent<IDamageable>();
-                if (target == null || !target.IsAlive) continue;
+                if (target == null || !target.IsAlive || !_shockwaveTargets.Add(target)) continue;
 
-                EnemyHealth enemy = hits[i].GetComponentInParent<EnemyHealth>();
-                if (enemy != null) enemy.TakeDamage(1, true, EnemyHealth.HitSource.Shockwave);
-                else target.TakeDamage(1);
+                if (target is EnemyHealth enemy)
+                    enemy.TakeDamage(damage, true, EnemyHealth.HitSource.Shockwave);
+                else target.TakeDamage(damage);
             }
         }
-
-        public void AddDistanceLevel() { DistanceLevel++; }
-        public void UnlockShockwave() { ShockwaveUnlocked = true; }
 
         public void ResetState()
         {
             IsDashing = false;
-            DistanceLevel = 0;
-            ShockwaveUnlocked = false;
             DashCount = 0;
             _manualReadyAt = 0f;
             if (runner != null) runner.SetDashActive(false, speedMultiplier);
