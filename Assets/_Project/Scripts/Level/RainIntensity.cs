@@ -17,24 +17,9 @@ namespace TiantaiDash
 
         float[] _baseRates;
         float _baseSimulationSpeed = 1f;
-        float _kickUntil;
-        float _kickStrength;
-        float _kickLevel;
-
-        static RainIntensity _instance;
-
-        /// <summary>冲刺/爆发时让雨瞬间变密一点，强化"世界被搅动"的感觉。</summary>
-        public static void Kick(float strength, float seconds)
-        {
-            if (_instance == null) _instance = FindObjectOfType<RainIntensity>();
-            if (_instance == null) return;
-            _instance._kickStrength = Mathf.Max(_instance._kickStrength, strength);
-            _instance._kickUntil = Mathf.Max(_instance._kickUntil, Time.time + seconds);
-        }
 
         void Awake()
         {
-            _instance = this;
             if (tracker == null) tracker = FindObjectOfType<DistanceTracker>();
             if (layers == null || layers.Length == 0)
             {
@@ -51,19 +36,12 @@ namespace TiantaiDash
                 _baseSimulationSpeed = layers[0].main.simulationSpeed;
         }
 
-        void OnDestroy()
-        {
-            if (_instance == this) _instance = null;
-        }
-
         void Update()
         {
             if (tracker == null || layers == null) return;
             float p = tracker.Progress01;
-            float targetKick = Time.time < _kickUntil ? _kickStrength : 0f;
-            _kickLevel = Mathf.MoveTowards(_kickLevel, targetKick, Time.deltaTime * 5f);
-            float rateScale = Mathf.Lerp(1f, maxRateMultiplier, p) * (1f + _kickLevel);
-            float speedScale = Mathf.Lerp(1f, maxSpeedMultiplier, p) * (1f + _kickLevel * 0.5f);
+            float rateScale = Mathf.Lerp(1f, maxRateMultiplier, p);
+            float speedScale = Mathf.Lerp(1f, maxSpeedMultiplier, p);
 
             for (int i = 0; i < layers.Length; i++)
             {

@@ -64,12 +64,6 @@ namespace TiantaiDash
         [Range(0f, 0.4f)] public float squashAmount = 0.16f;
         public float squashRecover = 1.1f;
 
-        [Header("冲刺姿态")]
-        [Tooltip("冲刺时身体前倾角度")]
-        public float dashLean = 18f;
-        [Tooltip("冲刺时压扁比例（横向会同步拉长）")]
-        [Range(0f, 0.25f)] public float dashSquash = 0.08f;
-
         enum Pose { Idle, Run, Rise, Fall, Land, Shoot, Charge, Dead }
 
         SpriteRenderer _sr;
@@ -273,14 +267,6 @@ namespace TiantaiDash
                 return;
             }
 
-            // 冲刺：用跑步帧但身体前倾 + 压扁拉伸，避免像"平移"
-            if (_runner != null && _runner.IsDashing)
-            {
-                SetPose(Pose.Run);
-                ApplyFrame();
-                return;
-            }
-
             // 斩击 / 收刀：插"双手发力"帧
             // 素材里的 shoot 是双手前伸，正好当挥剑发力的姿态
             if (_combat != null && _combat.IsBusy && Has(shootFrames))
@@ -369,27 +355,11 @@ namespace TiantaiDash
             if (frame != null) _sr.sprite = frame;
         }
 
-        /// <summary>冲刺起步瞬间直接进前倾/压扁姿态，冻结帧里也能看出蓄力。</summary>
-        public void PlayDashStartPose()
-        {
-            _lean = dashLean;
-            if (squashEnabled) _squash = -dashSquash;
-        }
-
-        /// <summary>冲刺结束的落地压扁，给"刹住"一个形体反馈。</summary>
-        public void PlayDashRecovery()
-        {
-            if (!squashEnabled) return;
-            _squash = -dashSquash * 1.5f;
-        }
-
         void UpdateSquash()
         {
             if (!squashEnabled || _visual == null) return;
 
-            bool dashing = _runner != null && _runner.IsDashing;
-            float targetSquash = dashing ? -dashSquash : 0f;
-            _squash = Mathf.MoveTowards(_squash, targetSquash, squashRecover * Time.deltaTime);
+            _squash = Mathf.MoveTowards(_squash, 0f, squashRecover * Time.deltaTime);
 
             MaxSquashSeen = Mathf.Max(MaxSquashSeen, Mathf.Abs(_squash));
 
@@ -403,8 +373,7 @@ namespace TiantaiDash
 
             // 挥剑时身体前压（只转视觉，碰撞体不动）；蓄力时压得少一点，保持"蓄势站定"的感觉
             float wantLean = 0f;
-            if (dashing) wantLean = dashLean;
-            else if (_iai != null && _iai.IsChargePhase) wantLean = chargeLean;
+            if (_iai != null && _iai.IsChargePhase) wantLean = chargeLean;
             else if (_combat != null && _combat.IsBusy) wantLean = attackLean;
 
             _lean = Mathf.MoveTowards(_lean, wantLean, leanSpeed * Time.deltaTime);

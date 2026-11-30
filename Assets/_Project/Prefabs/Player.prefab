@@ -129,9 +129,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   baseCooldown: 0.34
+  cooldownReductionPerLevel: 0.18
   damage: 1
   sword: {fileID: 4405326748550455899}
   swordRadius: 0.8
+  lengthPerLevel: 0.15
+  radiusPerLevel: 0.12
   hitStop: 0.03
   hitFx: {fileID: 21300000, guid: 1bbd21650aaab1441b775aec2b2237a9, type: 3}
   impactFlash: {fileID: 21300000, guid: c2710c75c3b5f7343a7fbe4d2f113efe, type: 3}
@@ -198,6 +201,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   baseDuration: 0.55
+  durationBonusPerLevel: 0.4
   speedMultiplier: 2.6
   shockwaveRadius: 4
   impactRadius: 2.2
@@ -243,12 +247,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: e51cd9a33c654344dbf12ce8576d9690, type: 3}
   hurtFrames:
   - {fileID: 21300000, guid: 6f2c4991d2dd5634aa7ed83b9111df23, type: 3}
-  deathFrames: []
   chargeFrames:
   - {fileID: 21300000, guid: 1ee7710640d7f254db8cd23d69256b8d, type: 3}
   runFps: 13
   idleFps: 4
-  deathFps: 11
   speedReference: 18
   riseEnter: 2.5
   fallEnter: -2.5
@@ -261,8 +263,6 @@ MonoBehaviour:
   squashEnabled: 1
   squashAmount: 0.16
   squashRecover: 1.1
-  dashLean: 18
-  dashSquash: 0.08
   logPoses: 0
 --- !u!114 &76022920746090391
 MonoBehaviour:
@@ -276,10 +276,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4334f30c1461e9e48be3f7b0a54ba7c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ghostInterval: 0.03
-  ghostLife: 0.3
-  lineInterval: 0.024
-  smearInterval: 0.08
+  ghostInterval: 0.04
+  ghostLife: 0.22
+  lineInterval: 0.016
   whiteSprite: {fileID: 0}
 --- !u!114 &3851700434277116260
 MonoBehaviour:
@@ -298,8 +297,6 @@ MonoBehaviour:
   recoveryTime: 0.05
   chargeMoveFactor: 0.35
   chargeJumpCooldown: 1
-  airChargeGravityScale: 0.55
-  airChargeMaxFallSpeed: 7
   stages:
   - name: "\u5FEB\u65A9"
     threshold: 0
