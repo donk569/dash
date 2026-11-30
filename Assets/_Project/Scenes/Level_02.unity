@@ -44868,7 +44868,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   masterVolume: 0.85
-  bgmVolume: 0.55
+  bgmVolume: 0.3
   bgm: {fileID: 8300000, guid: 4bf26a10a9d61734b859a9a656cfc66f, type: 3}
   chaseBgm: {fileID: 8300000, guid: d6c6e7155aab69a4abef72773d399009, type: 3}
   level02Bgm: {fileID: 8300000, guid: bd2c1fd74a9671341bbf4d310a0d23a5, type: 3}

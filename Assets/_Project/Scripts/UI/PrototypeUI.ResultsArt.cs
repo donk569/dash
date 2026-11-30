@@ -131,7 +131,7 @@ namespace TiantaiDash
                 levelManager.RestartLevel();
                 return;
             }
-            if (ResultAction(new Rect(frame.center.x - actionWidth * .5f, 486f, actionWidth, 44f), "返回主菜单", actions))
+            if (ResultAction(new Rect(frame.center.x - actionWidth * .5f, 512f, actionWidth, 48f), "返回主菜单", actions))
                 ReturnToMenuFromResult();
         }
 
